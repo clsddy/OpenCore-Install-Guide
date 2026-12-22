@@ -59,7 +59,7 @@ python3 ./macrecovery.py -b Mac-CFF7D910A743CAAF -m 00000000000000000 -os latest
 ```
 
 * **macOS 12 及以上版本注意**：由于较新的 macOS 版本对 USB 栈做了改动，强烈建议在安装 macOS 之前先（使用 USBToolBox）映射好你的 USB 端口。
-  * <span style="color:red"> 注意： </span> 在 macOS 11.3 及更高版本中，[XhciPortLimit 已经失效，会导致启动循环](https://github.com/dortania/bugtracker/issues/162)。
+  * <span style="color:red"> 警告： </span> 在 macOS 11.3 及更高版本中，[XhciPortLimit 已失效，会导致启动循环](https://github.com/dortania/bugtracker/issues/162)。
     * 如果你已经[映射好 USB 端口](https://dortania.github.io/OpenCore-Post-Install/usb/)并禁用了 `XhciPortLimit`，那么就可以正常启动 macOS 11.3 及更高版本。
 
 接下来，在终端中运行其中一条命令，完成后会得到类似下面的输出：

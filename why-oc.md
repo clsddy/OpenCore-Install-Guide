@@ -1,6 +1,6 @@
 # 为什么选择 OpenCore 而不是 Clover 和其他引导器
 
-本节简要介绍社区为何逐渐转向 OpenCore，并力求澄清社区中几个常见的误区。只想尽快用上 macOS 的读者可以跳过本页。
+本节简要介绍社区为何逐渐转向 OpenCore，并力求澄清社区中几个常见的误区。只想用上 macOS 的读者可以跳过本页。
 
 [[toc]]
 
@@ -8,7 +8,7 @@
 
 * 支持更多操作系统！
   * OpenCore 现在原生支持更多版本的 OS X 和 macOS，无需 Clover 和 Chameleon 不得不实现的各种痛苦 hack
-  * 其中包括从 OS X 10.4 一直到 26 的支持！
+  * 其中包括从 OS X 10.4 一直到 macOS 26 的支持！
 * 平均而言，OpenCore 系统比使用 Clover 的系统启动更快，因为所做的不必要修补更少
 * 整体稳定性更好，因为补丁可以更加精确：
   * [macOS 10.15.4 更新](https://www.reddit.com/r/hackintosh/comments/fo9bfv/macos_10154_update/)
@@ -116,7 +116,7 @@ Acidanthera 测试过许多版本，我自己也在老 HP DC 7900（Core2 Quad Q
 
 ### OpenCore 支持引导 Windows/Linux 吗？
 
-OpenCore 会自动检测 Windows，无需任何额外配置。从 OpenCore 0.7.3 起，OpenLinuxBoot 作为 EFI 驱动被加入 OpenCore，它可以自动检测 Linux 分区。这需要根据你的发行版所使用的文件系统格式，使用 [ext4_x64.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/ext4_x64.efi) 或 [btrfs_x64.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/btrfs_x64.efi)。对于启动加载程序路径或名称不规则的其它操作系统，只需将其添加到 BlessOverride 部分即可。
+OpenCore 会自动检测 Windows，无需任何额外配置。从 OpenCore 0.7.3 起，OpenLinuxBoot 作为 EFI 驱动被加入 OpenCore，它可以自动检测 Linux 分区。这需要根据你的发行版所使用的文件系统格式，使用 [ext4_x64.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/ext4_x64.efi) 或 [btrfs_x64.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/btrfs_x64.efi)。对于引导加载程序路径或名称不规则的其他操作系统，只需将其添加到 BlessOverride 部分即可。
 
 ### 黑苹果的合法性
 
@@ -136,4 +136,4 @@ OpenCore 会自动检测 Windows，无需任何额外配置。从 OpenCore 0.7.3
 
 另一个问题则与较新的 NVIDIA 显卡有关：Apple 停止了搭载这些显卡的机器出货，因此它们从未获得 Apple 的官方系统支持。用户只能依赖 NVIDIA 提供第三方驱动。由于 Apple 新引入的安全启动机制带来的问题，NVIDIA 无法继续支持 Web Drivers，因此无法为新平台发布驱动，只能停留在 macOS 10.13 High Sierra。
 
-关于系统支持的更多信息，请参见：[GPU 购买指南](https://dortania.github.io/GPU-Buyers-Guide/)
+关于系统支持的更多信息，请参见：[GPU 选购指南](https://dortania.github.io/GPU-Buyers-Guide/)

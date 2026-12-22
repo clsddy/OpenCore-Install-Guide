@@ -63,7 +63,7 @@ search: false
 
 关于 Limit、Count 和 Skip，它们都设为 `0`，这样会应用到所有实例。`Mask` 和 `ReplaceMask` 可以留空，因为 Clover 不支持掩码（直到最近才支持，但这里不涉及）。
 
-## OpenCore 及其生态中已内置的常见补丁
+## OpenCore 及其生态中的常见补丁
 
 这一小节列出一些已经被 OpenCore 或其他 kext 吸收的常见内核与 kext 补丁。这个列表并不完整，如果你发现遗漏的，可以通过新建 [issue](https://github.com/khronokernel/OpenCore-Vanilla-Desktop-Guide/issues) 提出。非常感谢任何帮助
 

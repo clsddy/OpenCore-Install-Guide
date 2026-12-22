@@ -22,13 +22,11 @@
 
 下载你需要的版本，应该会得到一个 .dmg 文件，里面包含一个 .pkg。
 
-根据你当前使用的操作系统，你可以安装这个软件包，它会为你提供一个 “Install (macOS version).app”，然后前往 [设置安装盘（Setting up the installer）](#setting-up-the-installer)；但如果你遇到以下错误：
+根据你当前使用的操作系统，你可以安装这个软件包，它会为你提供一个 “Install (macOS version).app”，然后前往 [设置安装盘（Setting up the installer）](./mac-install.md#setting-up-the-installer)；但如果你遇到以下错误：
 
 ![](../images/installer-guide/legacy-mac-install-md/unsupported.png)
 
 这说明你的 SMBIOS 太新，无法原生运行该版本（即使你是在为另一台电脑制作 U 盘，它也照样检查）。这意味着我们需要手动提取安装程序。
-
-<a id="setting-up-the-installer"></a>
 
 ### 提取安装程序（Extracting the Installer）
 

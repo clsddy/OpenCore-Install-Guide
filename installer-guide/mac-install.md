@@ -10,7 +10,7 @@
 此方法可以下载 macOS 10.13 及更新版本；10.12 及更早版本请参见[下载 macOS：旧版系统（Legacy OS）](#downloading-macos-legacy-os)。
 
 * **macOS 12 及以上版本注意**：由于近期的 macOS 版本对 USB 栈引入了改动，强烈建议在安装 macOS 之前（使用 USBToolBox）完成 USB 端口映射。
-  * <span style="color:red"> 警告：</span> 在 macOS 11.3 及更新版本中，[XhciPortLimit 已失效，会导致启动循环](https://github.com/dortania/bugtracker/issues/162)。
+  * <span style="color:red"> 警告： </span> 在 macOS 11.3 及更高版本中，[XhciPortLimit 已失效，会导致启动循环](https://github.com/dortania/bugtracker/issues/162)。
     * 如果你已经[映射了 USB 端口](https://dortania.github.io/OpenCore-Post-Install/usb/)并禁用了 `XhciPortLimit`，就可以顺利启动 macOS 11.3+。
 
 在一台满足你要安装的系统版本要求的 macOS 机器上，直接前往 App Store：
@@ -190,7 +190,7 @@ sudo /Applications/Install\ OS\ X\ Mavericks.app/Contents/Resources/createinstal
 首先，你需要以下内容：
 
 * BootInstall_IA32.tool 或 BootInstall_X64.tool
-  * 可在 OpenCorePkg 的 `/Utilties/LegacyBoot/` 下找到
+  * 可在 OpenCorePkg 的 `/Utilties/LegacyBoot/` 下找到（原文如此，实际目录名为 `Utilities/LegacyBoot/`）
 * 安装 USB（上面已创建）
 
 在 OpenCore 构建文件夹中，进入 `Utilities/LegacyBoot`。你会找到名为 `BootInstall_ARCH.tool` 的文件。它的作用是把 DuetPkg 安装到你指定的驱动器。

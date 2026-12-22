@@ -34,4 +34,4 @@
    * 本指南中用到的大多数工具还需要先安装 [Python](https://www.python.org/downloads/)
 8. <span style="color:red">_**[至关重要]**_</span> **已安装最新的 BIOS**
    * 大多数情况下，更新 BIOS 能为 macOS 提供最好的支持
-   * 例外是微星 500 系列 AMD 主板，详情请看[主板支持](macos-limits.md#motherboard-support)
+   * 例外是微星（MSI）500 系列 AMD 主板，详情请看[主板支持](macos-limits.md#motherboard-support)

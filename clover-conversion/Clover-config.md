@@ -10,7 +10,7 @@ search: false
 
 参见 [Kext 与固件驱动](https://github.com/dortania/OpenCore-Install-Guide/blob/master/clover-conversion/clover-efi.md)。
 
-# Acpi
+# ACPI
 
 **ACPI 重命名（ACPI Renames）**：
 
@@ -160,7 +160,7 @@ search: false
 **DefaultBackgroundColor**：
 
 * `NVRAM -> Add -> 4D1EDE05-38C7-4A6A-9CC6-4BCCA8B38C14 -> DefaultBackgroundColor`
-  * `00000000`：Syrah Black（深空黑）
+  * `00000000`：Syrah Black
   * `BFBFBF00`：Light Gray（浅灰）
   * 要计算自己的颜色值，把 `RGB` 值转换为 `HEX` 即可
 
@@ -282,7 +282,7 @@ device_type: XHCI
 
 只要不把你的驱动加入 `UEFI -> Drivers` 即可；另一种做法是在 config.plist 中该驱动前面加上 `#`，OpenCore 会跳过它。
 
-# Gui
+# GUI
 
 # 显卡（Graphics）
 
@@ -361,7 +361,7 @@ DUMMY                   <01 00 00 00>
 
 **NVIDIAGeneric**：
 
-* `DeviceProperties -> Add -> PciRoot... -> model | string | Add the GPU name`
+* `DeviceProperties -> Add -> PciRoot... -> model | string | 填写 GPU 名称`
 
 **NVIDIASingle**：参见[屏蔽不受支持的 GPU](https://dortania.github.io/OpenCore-Post-Install/)
 
@@ -473,7 +473,7 @@ AppleRTC 的问题，修复起来相当简单：
 * `Kernel -> Emulate`：
   * `Cpuid1Mask`: `<Clover_FCPUID_Extended_to_4_bytes_Swapped_Bytes> | 00 00 00 00 | 00 00 00 00 | 00 00 00 00`
     * 例如（`0x0306A9`）：`A9060300 00000000 00000000 00000000`
-  * `Cpuid1Data`（如果需要与更长的值交换，请把 `00` 换成 `FF`）
+  * `Cpuid1Data`（如果需要改为更长的值，请把 `00` 换成 `FF`）
     * 例如：`FFFFFFFF 00000000 00000000 00000000`
 
 注意：查找 Intel 的 CPUID 可能比直接看 Intel ARK 稍微麻烦一些，最简单的方法是通过微软的 [Intel 微码更新说明](https://support.microsoft.com/en-ca/help/4093836/summary-of-intel-microcode-updates)
@@ -532,7 +532,7 @@ AppleRTC 的问题，修复起来相当简单：
 
 **Slots AAPL 注入（Slots AAPL Injection）**：
 
-* `DeviceProperties -> Add -> PciRoot... -> APPL,slot-name | string | Add slot`
+* `DeviceProperties -> Add -> PciRoot... -> APPL,slot-name | string | 填写插槽名称`
 
 # 系统参数（System Parameters）
 
@@ -548,7 +548,7 @@ AppleRTC 的问题，修复起来相当简单：
 **BacklightLevel**：
 
 * 在 NVRAM 中设置的属性
-* `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> backlight-level | Data | <Insert value>`
+* `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> backlight-level | Data | <填写数值>`
   * 0x0101 -> `<0101>`
 
 **InjectKexts**：

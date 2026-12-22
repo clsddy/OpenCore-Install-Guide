@@ -15,7 +15,7 @@ search: false
 
 ## 清理 macOS 中的 Clover 残留
 
-那么先说个事：如果你在用的 Clover 使用模拟 NVRAM（emulated NVRAM），它大概会想对你说声 F*** You。为什么呢？因为它很可能装了一些清理起来非常麻烦的垃圾。要清理它们，你需要先禁用 SIP。
+那么先说个事：如果你所用的 Clover 使用了模拟 NVRAM（emulated NVRAM），它大概会想对你说声 F*** You。为什么呢？因为它很可能装了一些清理起来非常麻烦的垃圾。要清理它们，你需要先禁用 SIP。
 
 需要检查的项目：
 
@@ -25,14 +25,14 @@ search: false
 * `/etc/rc.boot.d/10.save_and_rotate_boot_log.local`
 * `/etc/rc.boot.d/20.mount_ESP.local`
 * `/etc/rc.boot.d/70.disable_sleep_proxy_client.local.disabled`
-* `/etc/rc.shutdown.d/80.save_nvram_plist.local​`
+* `/etc/rc.shutdown.d/80.save_nvram_plist.local`
 
 如果文件夹为空，也一并删除：
 
 * `/etc/rc.boot.d`
-* `/etc/rc.shutdown.d​`
+* `/etc/rc.shutdown.d`
 
-使用 Clover Preference Pane 的用户还需要删除：
+使用 Clover 偏好设置面板（Clover Preference Pane）的用户还需要删除：
 
 * `/Library/PreferencePanes/Clover.prefPane`
 * `/Library/Application\ Support/clover`
@@ -55,8 +55,8 @@ sudo kextcache -i /
 
 ```
 sudo -s
-touch /Library/Extensions /System/Library/Extensions​
-kextcache -i /​
+touch /Library/Extensions /System/Library/Extensions
+kextcache -i /
 ```
 
 * **注意**：macOS Catalina 需要执行 `mount -uw /` 命令，将系统盘挂载为可读写（Read/Write）

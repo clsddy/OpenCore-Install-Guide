@@ -11,7 +11,7 @@ search: false
 
 <a id="kexts"></a>
 
-## kext
+## Kext
 
 绝大部分 kext 在 OpenCore 中都受支持。不过有几个已经集成：
 

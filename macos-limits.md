@@ -1,6 +1,6 @@
 # 硬件限制
 
-在使用 macOS 之前，有大量硬件限制是你必须了解的。这是因为 Apple 支持的硬件数量有限，所以我们要么受限于 Apple，要么受限于社区制作的补丁。
+在开始安装 macOS 之前，有大量硬件限制是你必须了解的。这是因为 Apple 支持的硬件数量有限，所以我们要么受限于 Apple，要么受限于社区制作的补丁。
 
 需要确认的主要硬件部分如下：
 
@@ -55,7 +55,7 @@ SSE 要求：
 
 ::: details macOS Ventura 与 AVX2 详情
 
-macOS Ventura 放弃了对 Haswell 之前 CPU 的支持。大部分用户空间现在都要求 AVX2 支持，此外 AMD Polaris GPU 驱动以及某些 kext 中的部分 AVX2 指令也是如此。虽然这些 kext 可以[打补丁](https://forums.macrumors.com/threads/monterand-probably-the-start-of-an-ongoing-saga.2320479/post-31125212)或[降级](https://github.com/dortania/OpenCore-Legacy-Patcher/blob/92ff4244ae78de715977d9f8d054cdf9bdce4011/payloads/Kexts/Misc/NoAVXFSCompressionTypeZlib-AVXpel-v12.6.zip)，但 Polaris GPU 驱动和大部分用户空间对 AVX2 的依赖过深，无法打补丁。
+macOS Ventura 放弃了对 Haswell 之前 CPU 的支持。大部分用户空间现在都要求 AVX2 支持，此外，AMD Polaris GPU 驱动以及某些 kext 中也使用了 AVX2 指令。虽然这些 kext 可以[打补丁](https://forums.macrumors.com/threads/monterand-probably-the-start-of-an-ongoing-saga.2320479/post-31125212)或[降级](https://github.com/dortania/OpenCore-Legacy-Patcher/blob/92ff4244ae78de715977d9f8d054cdf9bdce4011/payloads/Kexts/Misc/NoAVXFSCompressionTypeZlib-AVXpel-v12.6.zip)，但 Polaris GPU 驱动和大部分用户空间对 AVX2 的依赖过深，无法打补丁。
 
 Apple 在 Ventura 中留下了一份不使用 AVX2 指令的 dyld 缓存，以支持 Apple Silicon 机器上的 Rosetta，但这份缓存默认不会安装。你可以使用 [CryptexFixup](https://github.com/acidanthera/CryptexFixup) 强制安装该 dyld 缓存，但是：
 
@@ -81,7 +81,7 @@ Apple 在 Ventura 中留下了一份不使用 AVX2 指令的 dyld 缓存，以�
 * OS X 10.8 及更新版本仅支持 64 位内核空间，因此需要 64 位 kext
   * 运行 `lipo -archs` 可以查看你的 kext 支持哪些架构（记得在二进制文件本身上运行，而不是 .kext 包）
 
-核心/线程数限制：
+核心数/线程数限制：
 
 * OS X 10.10 及更早版本在线程数超过 24 时可能无法启动（表现为 `mp_cpus_call_wait() timeout` 内核崩溃）
 * OS X 10.11 及更新版本有 64 线程限制
@@ -163,7 +163,7 @@ Apple 在 Ventura 中留下了一份不使用 AVX2 指令的 dyld 缓存，以�
 
 在绝大多数情况下，只要 CPU 受支持，所有主板都受支持。
 
-::: details MSI 500 系列 AMD 主板说明
+::: details MSI（微星）500 系列 AMD 主板说明
 
 ~~例外是 MSI 500 系列 AMD 主板（A520、B550 和 X570）。这些主板在 macOS Monterey 及以上版本中存在问题：~~
 
@@ -208,9 +208,9 @@ Apple 在 Ventura 中留下了一份不使用 AVX2 指令的 dyld 缓存，以�
 
 笔记本自带的 WiFi 网卡大多不受支持，因为它们通常是 Intel/Qualcomm 的。运气好的话，你可能有一块受支持的 Atheros 网卡，但支持只到 High Sierra。
 
-最好的选择是换一块受支持的 Broadcom 网卡；推荐型号见 [WiFi 选购指南](https://dortania.github.io/Wireless-Buyers-Guide/)。
+最好的选择是换一块受支持的 Broadcom 网卡；推荐型号见 [无线网卡选购指南](https://dortania.github.io/Wireless-Buyers-Guide/)。
 
-注意：Intel WiFi 在 macOS 上由第三方驱动非官方支持，有关驱动和受支持网卡的更多信息，请查看 [WiFi 选购指南](https://dortania.github.io/Wireless-Buyers-Guide/)。
+注意：Intel WiFi 在 macOS 上由第三方驱动非官方支持，有关驱动和受支持网卡的更多信息，请查看 [无线网卡选购指南](https://dortania.github.io/Wireless-Buyers-Guide/)。
 
 ## 其他杂项
 

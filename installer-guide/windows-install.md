@@ -67,7 +67,7 @@ py macrecovery.py -b Mac-937A206F2EE63C01 -m 00000000000000000 download
 ```
 
 * **macOS 12 及以上版本注意**：由于近期 macOS 版本对 USB 协议栈做了改动，强烈建议在安装 macOS 之前完成 USB 端口映射（使用 USBToolBox）。
-  * <span style="color:red"> 注意： </span> 在 macOS 11.3 及更新版本中，[XhciPortLimit 已失效，会导致启动循环](https://github.com/dortania/bugtracker/issues/162)。
+  * <span style="color:red"> 警告： </span> 在 macOS 11.3 及更高版本中，[XhciPortLimit 已失效，会导致启动循环](https://github.com/dortania/bugtracker/issues/162)。
     * 如果你已经[映射好 USB 端口](https://dortania.github.io/OpenCore-Post-Install/usb/)并禁用了 `XhciPortLimit`，就可以正常引导 macOS 11.3+。
 
 这需要花一些时间，完成后你应该会得到 BaseSystem 或 RecoveryImage 文件：

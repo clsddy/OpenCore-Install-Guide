@@ -1,6 +1,6 @@
 # 收集文件
 
-本节用于收集引导 macOS 所需的各种杂项文件。我们希望你开始之前已经充分了解自己的硬件，最好之前已经组装过黑苹果（Hackintosh），因为这里不会深入讲解底层细节。
+本节用于收集引导 macOS 所需的各种杂项文件。我们希望你开始之前已经充分了解自己的硬件，最好之前已经装过黑苹果（Hackintosh），因为这里不会深入讲解底层细节。
 
 > 判断我的硬件是否受支持，最好的方法是什么？
 
@@ -264,7 +264,7 @@ pci14e4,1686 = Broadcom BCM57766
 
 ### USB
 
-* USBToolBox（[工具 tool](https://github.com/USBToolBox/tool) 与 [kext](https://github.com/USBToolBox/kext)）
+* USBToolBox（[工具（tool）](https://github.com/USBToolBox/tool) 与 [kext](https://github.com/USBToolBox/kext)）
   * 适用于 Windows 和 macOS 的 USB 映射工具。
   * 强烈建议在安装 macOS 之前就做好 USB 端口映射，以避免端口数量限制带来的问题
   * 功能特性
@@ -290,7 +290,7 @@ pci14e4,1686 = Broadcom BCM57766
 #### 非原生蓝牙卡
 
 * [BlueToolFixup](https://github.com/acidanthera/BrcmPatchRAM/releases)
-  * 修补 macOS 12+ 的蓝牙协议栈，以支持第三方网卡
+  * 修补 macOS 12+ 的蓝牙协议栈，以支持第三方蓝牙卡
   * 所有非原生蓝牙卡（非 Apple 的 Broadcom、Intel 等）都需要
   * 包含在 [BrcmPatchRAM](#broadcom) 压缩包中
   * **不要在 macOS 11 及更早版本上使用**
@@ -464,7 +464,7 @@ BlueToolFixup 可以放在 Lilu 之后的任意位置。
 * [BrightnessKeys](https://github.com/acidanthera/BrightnessKeys/releases)
   * 自动修复亮度调节按键
 
-完整受支持的 kext 列表请参阅 [Kexts.md](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Kexts.md)
+受支持 kext 的完整列表请参阅 [Kexts.md](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Kexts.md)
 
 ## SSDT
 

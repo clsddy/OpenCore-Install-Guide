@@ -6,7 +6,7 @@ search: false
 
 本节主要用于说明哪些 boot-args 已经不再适用。很常见的情况是，用户仍然带着一些遗留参数，这些参数在较新版本的 macOS 中几乎没有实际作用，或者在 OpenCore 中也没什么用处。
 
-这份列表基于记忆，以及一个被这些标志反复出现所困扰的作者。如果有其他要添加的标志，建议[提交一个 issue](https://github.com/khronokernel/OpenCore-Vanilla-Desktop-Guide/issues)。欢迎一切帮助！
+这份清单是凭记忆整理的，原作者本人也被这些标志反复出现所困扰。如果你有其他要补充的标志，建议[提交一个 issue](https://github.com/khronokernel/OpenCore-Vanilla-Desktop-Guide/issues)。欢迎一切帮助！
 
 ## macOS 标志
 
