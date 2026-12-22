@@ -744,4 +744,3 @@ macOS Sierra 及更早版本使用 HFS 而非 APFS。如果引导旧版 macOS，
 * SATA Mode: AHCI
 
 # 完成这些之后，我们还需要额外修改几个值。请前往 [Apple Secure Boot 页面](../config.plist/security.md)
-
