@@ -2,6 +2,6 @@
 search: false
 ---
 
-# Legacy Install
+# 旧版安装
 
-Guide has been moved into respective install guides: [Installer Guides](../installer-guide/README.md)
+本指南已移至对应的安装指南：[安装指南](../installer-guide/README.md)

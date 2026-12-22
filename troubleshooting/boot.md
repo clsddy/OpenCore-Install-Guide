@@ -1,91 +1,91 @@
-# Understanding the macOS Boot Process
+# 理解 macOS 启动过程
 
-So with troubleshooting a hackintosh, it can be a bit difficult to really understand *where* you're getting stuck as the exact keyword you're trying to search for may not match anything on google. While this page won't solve all your issues, it should at least help better understand where in the macOS boot-process you're getting stuck and hopefully give some ideas as to why you're stuck.
+在排查黑苹果故障时，要真正理解你*卡在哪里*可能有点困难，因为你想搜索的关键词在 Google 上可能什么都匹配不到。本页虽然不能解决你所有的问题，但至少能帮助你更好地理解自己卡在 macOS 启动过程的哪个阶段，并希望给你一些关于为什么卡住的头绪。
 
-## OpenCore Booting
+## OpenCore 引导阶段
 
-This section will be brief, as OpenCore boot issues are fairly rare and usually simple user error:
+这一节会比较简短，因为 OpenCore 的启动问题相当罕见，通常只是简单的用户操作失误：
 
-* System powers on and searches for boot devices
-* System locates BOOTx64.efi on your OpenCore USB under EFI/BOOT/
-* BOOTx64.efi is loaded which then chain-loads OpenCore.efi from EFI/OC/
-* NVRAM Properties are applied
-* EFI drivers are loaded from EFI/OC/Drivers
-* Graphics Output Protocol(GOP) is installed
-* ACPI Tables are loaded from EFI/OC/ACPI
-* SMBIOS Data is applied
-* OpenCore loads and shows you all possible boot options
-* You now boot your macOS installer
+* 系统通电并搜索启动设备
+* 系统在 OpenCore USB 盘的 EFI/BOOT/ 下找到 BOOTx64.efi
+* BOOTx64.efi 被加载，随后链式加载 EFI/OC/ 下的 OpenCore.efi
+* NVRAM 属性被应用
+* 从 EFI/OC/Drivers 加载 EFI 驱动
+* 安装图形输出协议（GOP）
+* 从 EFI/OC/ACPI 加载 ACPI 表
+* 应用 SMBIOS 数据
+* OpenCore 加载完毕，并向你展示所有可用的启动选项
+* 现在你开始引导 macOS 安装程序
 
-If you're having issues booting at this point, main things to check for:
+如果你在这一阶段遇到启动问题，主要需要检查：
 
-* [Stuck on `no vault provided!`](./extended/opencore-issues.md#stuck-on-no-vault-provided)
-* [Can't see macOS partitions](./extended/opencore-issues.md#can-t-see-macos-partitions)
-* [Booting OpenCore reboots to BIOS](./extended/opencore-issues.md#booting-opencore-reboots-to-bios)
+* [卡在 `no vault provided!`](./extended/opencore-issues.md#stuck-on-no-vault-provided)
+* [看不到 macOS 分区](./extended/opencore-issues.md#can-t-see-macos-partitions)
+* [引导 OpenCore 后重启回到 BIOS](./extended/opencore-issues.md#booting-opencore-reboots-to-bios)
 
-For the rest of the possible issues, see here:
+其余可能的问题请参见：
 
-* [OpenCore booting issues](./extended/opencore-issues.md)
+* [OpenCore 启动问题](./extended/opencore-issues.md)
 
-## boot.efi Handoff
+## boot.efi 交接阶段
 
 ![](../images/troubleshooting/boot-md/1-boot-efi.png)
 
-This is where macOS's bootloader(boot.efi) comes onto the scene, specifically what it does is prep the environment for the kernel to load and where OpenCore injects kexts. If you're getting stuck at this point, there's likely an issue with loading the kernel, main culprits:
+这里轮到 macOS 的引导加载程序（boot.efi）登场，它具体做的是为内核加载准备好环境，同时也是 OpenCore 注入 kext 的地方。如果你卡在这一步，很可能是加载内核时出了问题，主要嫌疑如下：
 
-* [Stuck on EndRandomSeed](./extended/kernel-issues.md#stuck-on-endrandomseed)
-* [Stuck on `[EB|#LOG:EXITBS:START]`](./extended/kernel-issues.md#stuck-on-eb-log-exitbs-start)
-* [`Couldn't allocate runtime area` errors](./extended/kernel-issues.md#couldn-t-allocate-runtime-area-errors)
+* [卡在 EndRandomSeed](./extended/kernel-issues.md#stuck-on-endrandomseed)
+* [卡在 `[EB|#LOG:EXITBS:START]`](./extended/kernel-issues.md#stuck-on-eb-log-exitbs-start)
+* [`Couldn't allocate runtime area` 错误](./extended/kernel-issues.md#couldn-t-allocate-runtime-area-errors)
 
-For the rest of the possible issues, see here:
+其余可能的问题请参见：
 
-* [Kernel Issues](./extended/kernel-issues.md)
+* [内核相关问题](./extended/kernel-issues.md)
 
-**Note**: In macOS 10.15.4, Apple changed the boot.efi debugging protocol, so things will look quite a bit different from before but all the same rules still apply
+**注意**：在 macOS 10.15.4 中，Apple 更改了 boot.efi 的调试协议，所以输出看起来会和以前大不相同，但所有规则依然适用
 
-## XNU/Kernel Handoff
+## XNU/内核交接阶段
 
-Now that boot.efi has setup everything for us, we now get to watch the kernel do it's thing. This section is commonly referred as the [Rooting phase](https://developer.apple.com/library/archive/documentation/Darwin/Conceptual/KernelProgramming/booting/booting.html):
+现在 boot.efi 已经为我们准备好了一切，接下来就可以看内核大显身手了。这一阶段通常被称为[Root 阶段（Rooting phase）](https://developer.apple.com/library/archive/documentation/Darwin/Conceptual/KernelProgramming/booting/booting.html)：
 
 ![](../images/troubleshooting/boot-md/2-kernel-start.png)
 
-This section is where SMBIOS data is verified, ACPI tables/Kexts are loaded and macOS tries to get everything in order. Failures here are generally a result of:
+这一阶段会验证 SMBIOS 数据、加载 ACPI 表/kext，macOS 尝试把所有东西安排妥当。此处的失败通常由以下原因导致：
 
-* Corrupted SSDTs
-* Corrupted kexts(or incorrectly setup under your config.plist -> Kernel -> Add)
-* Messed up memory map
+* 损坏的 SSDT
+* 损坏的 kext（或在 config.plist -> Kernel -> Add 中设置不正确）
+* 混乱的内存映射
 
-See here for more troubleshooting info:
+更多排查信息请参见：
 
-* [Kernel Panic `Cannot perform kext summary`](./extended/kernel-issues.md#kernel-panic-cannot-perform-kext-summary)
-* [Kernel Panic on `Invalid frame pointer`](./extended/kernel-issues.md#kernel-panic-on-invalid-frame-pointer)
+* [内核崩溃 `Cannot perform kext summary`](./extended/kernel-issues.md#kernel-panic-cannot-perform-kext-summary)
+* [因 `Invalid frame pointer` 导致的内核崩溃](./extended/kernel-issues.md#kernel-panic-on-invalid-frame-pointer)
 
 ![](../images/troubleshooting/boot-md/5-apfs-module.png)
 
-Now here we have `[ PCI configurations begin ]`, this section can be seen as a hardware test for our systems, kexts and SSDTs we injected, and where IOKit starts hardware probs to find devices to attach to.
+接下来我们看到 `[ PCI configurations begin ]`，这一阶段可以看作是对我们系统、注入的 kext 和 SSDT 的硬件测试，IOKit 也在这里开始探测硬件以寻找可挂接的设备。
 
-The main things that are tested here:
+这里主要测试的内容有：
 
-* Embedded Controllers
-* Storage(NVMe, SATA, etc)
+* 嵌入式控制器（Embedded Controller）
+* 存储设备（NVMe、SATA 等）
 * PCI/e
 * NVRAM
 * RTC
-* PS2 and I2C
+* PS2 和 I2C
 
-For more specific info on how to get around this area, see here:
+关于如何绕过这一阶段的更具体信息，请参见：
 
-* [Stuck on `RTC...`, `PCI Configuration Begins`, `Previous Shutdown...`, `HPET`, `HID: Legacy...`](./extended/kernel-issues.md#stuck-on-rtc-pci-configuration-begins-previous-shutdown-hpet-hid-legacy)
+* [卡在 `RTC...`、`PCI Configuration Begins`、`Previous Shutdown...`、`HPET`、`HID: Legacy...`](./extended/kernel-issues.md#stuck-on-rtc-pci-configuration-begins-previous-shutdown-hpet-hid-legacy)
 
 ![](../images/troubleshooting/boot-md/6-USB-setup.png)
 
-This is where the 15 port limit and USB mapping comes into play, and where the infamous "Waiting for Root Device" errors pops in, main things to check for:
+这里是 15 端口限制和 USB 映射发挥作用的地方，也是臭名昭著的“Waiting for Root Device”错误出现的地方，主要需要检查：
 
-* ["Waiting for Root Device" or Prohibited Sign error](./extended/kernel-issues.md#waiting-for-root-device-or-prohibited-sign-error)
+* [“Waiting for Root Device”或禁止符号错误](./extended/kernel-issues.md#waiting-for-root-device-or-prohibited-sign-error)
 
 ![](../images/troubleshooting/boot-md/8-dsmos-arrived.png)
 
-This is where our FakeSMC/VirtualSMC come into the scene and do their magic, DSMOS itself is a kext that verifies if your system has an SMC and will request a key. If this key is missing, then DSMOS will not decrypt the rest of the binaries and you'll get stuck here. You may also get stuck at AppleACPICPU which is just the same error.
+这里是 FakeSMC/VirtualSMC 登场施展魔法的地方。DSMOS 本身是一个 kext，它会验证你的系统是否具有 SMC，并请求一个密钥。如果缺少这个密钥，DSMOS 就不会解密其余的二进制文件，你就会卡在这里。你也可能卡在 AppleACPICPU，那其实是同一个错误。
 
 * [kextd stall[0]: AppleACPICPU](./extended/kernel-issues.md#kextd-stall-0-appleacpicpu)
 
@@ -100,25 +100,25 @@ Really, that's way uncool.
 (C) Apple Computer, Inc.
 ```
 
-Source: Dont Steal Mac OS X.kext
+来源：Dont Steal Mac OS X.kext
 
 ![](../images/troubleshooting/boot-md/9-audio.png)
 
-This is where Apple's audio driver comes in, and where AppleALC shines. Generally rare to see issues here but if you do, try disabling AppleALC and any other audio related kexts.
+这里轮到 Apple 的音频驱动登场，也是 AppleALC 大放异彩的地方。一般很少在这里出问题，如果确实出现了，请尝试禁用 AppleALC 及其他音频相关的 kext。
 
 ![](../images/troubleshooting/boot-md/10-GPU.png)
 
-And here we get to the GPU driver initialization, and where WhateverGreen also does its magic. Generally errors here are due to the GPU and not WhateverGreen itself, main culprits:
+接下来是 GPU 驱动初始化，也是 WhateverGreen 施展魔法的地方。通常这里的错误是由于 GPU 本身，而不是 WhateverGreen，主要嫌疑如下：
 
-* [Stuck on or near `IOConsoleUsers: gIOScreenLock...`](./extended/kernel-issues.md#stuck-on-or-near-ioconsoleusers-gioscreenlock-giolockstate-3)
-* [Black screen after `IOConsoleUsers: gIOScreenLock...` on Navi](./extended/kernel-issues.md#black-screen-after-ioconsoleusers-gioscreenlock-on-navi)
+* [卡在 `IOConsoleUsers: gIOScreenLock...` 处或附近](./extended/kernel-issues.md#stuck-on-or-near-ioconsoleusers-gioscreenlock-giolockstate-3)
+* [Navi 显卡在 `IOConsoleUsers: gIOScreenLock...` 之后黑屏](./extended/kernel-issues.md#black-screen-after-ioconsoleusers-gioscreenlock-on-navi)
 
-## macOS Handoff
+## macOS 交接阶段
 
 ![](../images/troubleshooting/boot-md/11-boot.png)
 
-And you've finally got past all that verbose! If you're getting stuck at the Apple logo after all that verbose, then there's a couple things to check for:
+你终于跑完了所有啰嗦模式输出！如果在这些输出之后卡在 Apple 标志，那么有几件事需要检查：
 
-* [macOS frozen right before login](./extended/kernel-issues.md#macos-frozen-right-before-login)
-* [Black screen after `IOConsoleUsers: gIOScreenLock...` on Navi](./extended/kernel-issues.md#black-screen-after-ioconsoleusers-gioscreenlock-on-navi)
-* [Frozen in the macOS installer after 30 seconds](./extended/userspace-issues.md#frozen-in-the-macos-installer-after-30-seconds)
+* [macOS 在登录前冻结](./extended/kernel-issues.md#macos-frozen-right-before-login)
+* [Navi 显卡在 `IOConsoleUsers: gIOScreenLock...` 之后黑屏](./extended/kernel-issues.md#black-screen-after-ioconsoleusers-gioscreenlock-on-navi)
+* [在 macOS 安装程序中 30 秒后冻结](./extended/userspace-issues.md#frozen-in-the-macos-installer-after-30-seconds)

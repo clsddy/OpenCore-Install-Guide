@@ -1,3 +1,3 @@
-# Grabbing older versions of macOS/OS X
+# 获取旧版本的 macOS/OS X
 
-This page has been deprecated, see the respective install pages for legacy macOS installers
+本页面已弃用，旧版 macOS 安装程序请参阅对应的安装页面

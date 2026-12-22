@@ -1,12 +1,12 @@
-# Legacy macOS: Online Method
+# 旧版 macOS：在线安装方法
 
-This method allows us to download legacy versions of macOS including 10.7 to current, however these are only recovery installers so require an internet connection inside the installer itself
+这种方法可以让我们下载 10.7 至今的旧版 macOS，不过它们都只是恢复模式安装程序，因此在安装程序内部需要联网。
 
-To start, you'll want to use macrecovery.py instead. This tool is actually already bundled in OpenCorePkg:
+首先，你需要使用 macrecovery.py。这个工具其实已经内置在 OpenCorePkg 中了：
 
 ![](../images/installer-guide/legacy-mac-install-md/macrecovery.png)
 
-Instructions for running are quite simple, choose from one of the below commands depending on which OS you want to download:
+运行方法非常简单，根据你想下载的系统，从下面的命令中任选一条：
 
 ```sh
 # Lion (10.7):
@@ -58,20 +58,20 @@ python3 ./macrecovery.py -b Mac-7BA5B2D9E42DDD94 -m 00000000000000000 download
 python3 ./macrecovery.py -b Mac-CFF7D910A743CAAF -m 00000000000000000 -os latest download
 ```
 
-* **macOS 12 and above note**: As recent macOS versions introduce changes to the USB stack, it is highly advisable that you map your USB ports (with USBToolBox) before installing macOS.
-  * <span style="color:red"> CAUTION: </span> With macOS 11.3 and newer, [XhciPortLimit is broken resulting in boot loops](https://github.com/dortania/bugtracker/issues/162).
-    * If you've already [mapped your USB ports](https://dortania.github.io/OpenCore-Post-Install/usb/) and disabled `XhciPortLimit`, you can boot macOS 11.3+ without issues.
+* **macOS 12 及以上版本注意**：由于较新的 macOS 版本对 USB 栈做了改动，强烈建议在安装 macOS 之前先（使用 USBToolBox）映射好你的 USB 端口。
+  * <span style="color:red"> 注意： </span> 在 macOS 11.3 及更高版本中，[XhciPortLimit 已经失效，会导致启动循环](https://github.com/dortania/bugtracker/issues/162)。
+    * 如果你已经[映射好 USB 端口](https://dortania.github.io/OpenCore-Post-Install/usb/)并禁用了 `XhciPortLimit`，那么就可以正常启动 macOS 11.3 及更高版本。
 
-From here, run one of those commands in terminal and once finished you'll get an output similar to this:
+接下来，在终端中运行其中一条命令，完成后会得到类似下面的输出：
 
 ![](../images/installer-guide/legacy-mac-install-md/download-done.png)
 
-Once this is done, format your USB as FAT32 with GUID Partition Scheme:
+完成后，将你的 USB 盘格式化为 FAT32，并使用 GUID 分区方案：
 
 ![](../images/installer-guide/legacy-mac-install-md/fat32-erase.png)
 
-And finally, create folder on the root of this drive called `com.apple.recovery.boot` and place the newly downloaded BaseSystem/RecoveryImage files in:
+最后，在该驱动器的根目录下创建一个名为 `com.apple.recovery.boot` 的文件夹，把刚下载好的 BaseSystem/RecoveryImage 文件放进去：
 
 ![](../images/installer-guide/legacy-mac-install-md/dmg-chunklist.png)
 
-### Once you're finished, you can head to [Setting up OpenCore's EFI environment](./mac-install.md#setting-up-opencore-s-efi-environment)
+### 完成后，你可以前往[设置 OpenCore 的 EFI 环境](./mac-install.md#setting-up-opencore-s-efi-environment)

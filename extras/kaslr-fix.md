@@ -1,95 +1,95 @@
-# Fixing KASLR slide values
+# 修复 KASLR slide 值
 
-This section is for users who wish to understand and fix "Couldn't allocate runtime area" errors. This is most common with Z390, X99 and X299.
+本节面向希望理解并修复 “Couldn't allocate runtime area” 错误的用户。这种情况最常见于 Z390、X99 和 X299。
 
-* Note: OpenCore is required, Clover is no longer supported in this guide
+* 注意：本指南要求使用 OpenCore，不再支持 Clover
 
-## So what is KASLR
+## 那么 KASLR 是什么
 
-Well KASLR stands for Kernel address space layout randomization, what it's used for is security purposes. Specifically, this makes it much harder for attackers to figure out where the important objects are in memory as it's always random both between machines and between boots. [More in-depth explainer on KASLR](https://lwn.net/Articles/569635/)
+KASLR 是 Kernel address space layout randomization（内核地址空间布局随机化）的缩写，它的用途是安全。具体来说，它让攻击者更难确定内存中重要对象的位置，因为这些位置在不同机器之间以及每次启动之间都是随机的。[关于 KASLR 的更深入解释](https://lwn.net/Articles/569635/)
 
-Where this becomes an issue is when you introduce devices with either small memory maps or just way too many devices present. There likely is space for the kernel to operate but there's also free space where the kernel won't fit entirely. This is where `slide=xxx` fits in. Instead of letting macOS choose a random area to operate in each boot, we'll constrain it to somewhere that we know will work.
+问题出现在你引入了内存映射较小、或者设备数量过多的硬件时。内核可能确实有空间运行，但也可能只剩下一些碎片化的空闲区域，内核无法完整容纳。这正是 `slide=xxx` 的用武之地：我们不再让 macOS 每次启动时随机选择运行区域，而是把它限制在我们确知可用的位置。
 
-## And who is this info for
+## 这些信息面向谁
 
-Well as I mentioned earlier, this is for users who don't have enough space for the kernel or moves to a place that is too small. You'll generally experience an error similar to this when booting:
+正如我之前提到的，本节面向那些内核空间不足、或者内核被移动到过小区域的用户。启动时你通常会遇到类似下面的错误：
 
 ```
 Error allocating 0x1197b pages at 0x0000000017a80000 alloc type 2
 Couldn't allocate runtime area
 ```
 
-With some variation:
+或者一些变体：
 
 ```
 Only 244/256 slide values are usable!
 ```
 
-Or even crashes while running macOS:
+甚至运行 macOS 时直接崩溃：
 
 ```
 panic(cpu 6 caller 0xffffff801fc057ba): a freed zone element has been modified in zone kalloc.4096: expected 0x3f00116dbe8a46f6 but found 0x3f00116d00000000
 ```
 
-The best part about these errors is that they can be random, also the reason why power cycling your PC 20 times also can fix the issue but only temporarily.
+这些错误最让人头疼的地方在于它们是随机出现的，这也是为什么连续开关机 20 次有时也能解决问题，但只是暂时的。
 
-Fun Fact: It takes around 31 ms to find an area to operate in, manually setting a slide value can on average can reduce boot times by 0.207%!!!
+趣味小知识：寻找可运行区域大约需要 31 毫秒，而手动设置 slide 值平均可以把启动时间缩短 0.207%！！！
 
-## So how do I fix this
+## 那我该如何修复
 
-The real fix to this is quite simple actually. What you'll need:
+真正的修复方法其实相当简单。你需要：
 
-* **OpenCore users**:
+* **OpenCore 用户**：
   * [OpenRuntime](https://github.com/acidanthera/OpenCorePkg/releases)
-  * [OpenShell](https://github.com/acidanthera/OpenCorePkg/releases)(Don't forget to enable this under `Root -> Misc -> Tools`)
+  * [OpenShell](https://github.com/acidanthera/OpenCorePkg/releases)（别忘了在 `Root -> Misc -> Tools` 下启用它）
 
-And we'll also need to configure our config.plist -> Booter:
+另外还需要配置我们的 config.plist -> Booter：
 
-* **AvoidRuntimeDefrag**: YES
-  * Fixes UEFI runtime services like date, time, NVRAM, power control, etc
-* **DevirtualiseMmio**: YES
-  * Reduces Stolen Memory Footprint, expands options for `slide=N` values and very helpful with fixing Memory Allocation issues on Z390.
-* **EnableSafeModeSlide**: YES
-  * Allows for slide values to be used in Safe mode
-* **ProtectUefiServices**: NO
-  * Protects UEFI services from being overridden by the firmware, mainly relevant for VMs, 300 series and newer systems like Ice Lake and Comet Lake
-* **ProvideCustomSlide**: YES
-  * This makes sure the kernel will only choose good regions and avoid those that may result in boot failures. It's still random but omits those bad regions in its randomization
-* **RebuildAppleMemoryMap**: YES
-  * Generates Memory Map compatible with macOS, can break on some laptop OEM firmwares so if you receive early boot failures disable this, this makes sure our memory map will fit to what the kernel expects
+* **AvoidRuntimeDefrag**：YES
+  * 修复 UEFI 运行时服务，例如日期、时间、NVRAM、电源控制等
+* **DevirtualiseMmio**：YES
+  * 减少被占用的运行时内存（Stolen Memory），扩大 `slide=N` 可选值的范围，对解决 Z390 上的内存分配问题非常有帮助。
+* **EnableSafeModeSlide**：YES
+  * 允许在安全模式下使用 slide 值
+* **ProtectUefiServices**：NO
+  * 保护 UEFI 服务不被固件覆盖，主要与虚拟机、300 系列及更新平台（如 Ice Lake 和 Comet Lake）相关
+* **ProvideCustomSlide**：YES
+  * 确保内核只选择良好的区域，避开那些可能导致启动失败的区域。结果仍然是随机的，但在随机化时排除了这些不良区域
+* **RebuildAppleMemoryMap**：YES
+  * 生成与 macOS 兼容的内存映射；在某些笔记本 OEM 固件上可能出问题，所以如果遇到早期启动失败请禁用此项。此项确保我们的内存映射符合内核的预期
 
-## Prepping the BIOS
+## 准备 BIOS
 
-The reason we need to reset the memory map is we want it to be more deterministic, what I mean by this is that there will be less variation on each boot so we have fewer edge cases(Memory Maps are not always consistent on boots). To prep:
+我们需要重置内存映射，是为了让它更具确定性。我的意思是，每次启动之间的差异更小，从而减少边缘情况（内存映射在不同启动之间并不总是一致）。准备步骤如下：
 
-* Update BIOS(extremely important as early BIOS's shipped are known to have memory map issues, especially with Z390)
-* Clear CMOS
-* Enable much needed BIOS settings:
-  * `Above4GDecoding`: This allows devices to use memory regions above 4GB meaning macOS will have more room to fit, but can be problematic on some X99/X299 boasrds.
-    * If experiencing issues, ensure "MMIOH Base" is set to 12 TB or lower, as macOS only supports 44-bit physical addressing.
-    * Note: On BIOS supporting Resizable BAR Support, enabling Above 4G will unlock this option. Please ensure that Booter -> Quirks -> ResizeAppleGpuBars is set to `0` if this is enabled.
-  * `Boot Options -> Windows8.1/10 mode`: This will make sure no old legacy garbage is loaded. Fun fact, `other OS` is only designed for booting older versions of Windows and not for other OS.
-* Disable as many unneeded devices in the BIOS(this means there is less variation in the map on each boot, so fewer chances of boot failure). Common settings:
-  * `CSM`: For legacy support, adds a bunch of garbage we don't want. This also can break the shell so you can't boot into it.
-  * `Intel SGX`: Software Guard Extensions, takes up a lot of space and does nothing in macOS.
-  * `Parallel Port`: macOS can't even see parallel.
-  * `Serial Port`: I'd like to know how many of you are debugging the kernel...
-  * `iGPU`: Not ideal but some systems have such bloated maps that the iGPU just can't fit.
-  * `Thunderbolt`: Many hacks don't have thunderbolt working, boards that don't have thunderbolt but have this option just waste more space.
-  * `LED lighting`: Sorry mate, time to go.
-  * `Legacy USB`: More Legacy Crap.
+* 更新 BIOS（极其重要，因为早期出厂的 BIOS 已知存在内存映射问题，尤其是 Z390）
+* 清除 CMOS
+* 启用急需的 BIOS 设置：
+  * `Above4GDecoding`：允许设备使用 4GB 以上的内存区域，这意味着 macOS 有更多空间容纳内核，但在某些 X99/X299 主板上可能有问题。
+    * 如果遇到问题，请确保 “MMIOH Base” 设置为 12 TB 或更低，因为 macOS 只支持 44 位物理寻址。
+    * 注意：在支持 Resizable BAR Support 的 BIOS 上，启用 Above 4G 会解锁该选项。如果启用了它，请确保 Booter -> Quirks -> ResizeAppleGpuBars 设为 `0`。
+  * `Boot Options -> Windows8.1/10 mode`：这会确保不会加载老的遗留垃圾。趣味小知识：`other OS` 只是为引导旧版本 Windows 而设计的，并不是为其他操作系统准备的。
+* 在 BIOS 中禁用尽可能多的不需要的设备（这意味着每次启动时映射的变化更小，启动失败的机会更少）。常见设置：
+  * `CSM`：用于旧式兼容，会添加一堆我们不想要的垃圾。它还可能让 shell 无法使用，导致你无法引导进入。
+  * `Intel SGX`：Software Guard Extensions，占用大量空间，在 macOS 中毫无作用。
+  * `Parallel Port`：macOS 根本看不到并口。
+  * `Serial Port`：我倒是很想知道你们中有多少人在调试内核……
+  * `iGPU`：不太理想，但有些系统的内存映射实在太臃肿，iGPU 就是塞不进去。
+  * `Thunderbolt`：很多黑苹果的雷雳都无法工作，没有雷雳却带有此选项的主板只会浪费更多空间。
+  * `LED lighting`：抱歉了朋友，该说再见了。
+  * `Legacy USB`：更多遗留垃圾。
 
-## Test boot
+## 测试启动
 
-With our adjusted EFI, config.plist and BIOS settings, it's time we try out our new setup. If you still have issues, well it looks like we'll need to do a deep dive and calculate our slide value
+有了调整好的 EFI、config.plist 和 BIOS 设置，是时候试试新配置了。如果仍然有问题，那看来我们需要深入一步，计算你的 slide 值了。
 
-## Finding the Slide value
+## 寻找 slide 值
 
-Now what you'll want to do is open the EFI shell in your boot manager of choice and run `memmap`. This will give you a list of all pages and their sizes. This is where the fun begins.
+接下来你要做的是，在所选启动管理器中打开 EFI Shell 并运行 `memmap`。这会列出所有内存页及其大小。有趣的部分就从这里开始。
 
-Example of what you'll see:
+你会看到类似下面的输出：
 
-| Type | Start | End | \# Pages | Attributes |
+| 类型 | 起始 | 结束 | 页数 | 属性 |
 | :--- | :--- | :--- | :--- | :--- |
 | RT_Data | `0000000000000000` | `0000000000000FFF` | `0000000000000001` | `800000000000000F` |
 | Available | `0000000000001000` | `0000000000057FFF` | `0000000000000057` | `000000000000000F` |
@@ -107,39 +107,39 @@ Example of what you'll see:
 | BS_Data | `000000006B526000` | `000000006B625FFF` | `0000000000000100` | `000000000000000F` |
 | Available | `000000006B626000` | `000000006B634FFF` | `000000000000000F` | `000000000000000F` |
 
-Now you may be wondering how the hell we convert this to a slide value, well it's quite simple. What we're interested in is the largest available value within the `Start` column. In this example we see that `000000006B626000` is our largest, do note that these are in HEX so if there are multiple values close to each other you may need to convert them to decimal. To the calculate slide value(macOS's built-in calculator has a programming function by pressing ⌘+3):
+现在你可能想知道我们到底怎么把它换算成 slide 值，其实很简单。我们关心的是 `Start` 列中最大的可用值。在这个例子中，最大的是 `000000006B626000`。请注意这些值是十六进制，如果有多个彼此接近的值，你可能需要先把它们转换成十进制。计算 slide 值的方法（macOS 自带的计算器按 ⌘+3 即可进入编程模式）：
 
 `000000006B626000` = `0x6B626000`
 
 (`0x6B626000` - `0x100000`)/`0x200000` = `0x35A`
 
-And to verify that this is correct:
+验证该值是否正确：
 
 `0x100000` + (`0x35A` * `0x200000`) = `0x6B500000`
 
-Whenever the returned value is **not** the original(`0x6B500000` vs `0x6B626000`), just add +1 to your final slide value. This is due to rounding. So for example `0x35A` converted to decimal becomes `858` and then +1 will give you `slide=859`.
+只要计算结果是**不等于**原始值（`0x6B500000` 对比 `0x6B626000`），就在最终的 slide 值上加 +1。这是由于取整导致的。因此例如 `0x35A` 转成十进制是 `858`，再 +1 就得到 `slide=859`。
 
-> But wait for just a second, this is higher than 256!
+> 等等，这比 256 还大啊！
 
-That is correct, this is caused by memory maps that include `Above4GDecoding` sectors which cannot be used. So you will need to keep going down the list until you find a small enough value(for us that would be `0000000000100000`).
+没错，这是因为内存映射中包含了无法使用的 `Above4GDecoding` 区域。所以你需要继续沿着列表往下找，直到找到足够小的值（对我们来说就是 `0000000000100000`）。
 
-And just to make it a bit clearer on the formula:
+为了把公式说明得更清楚一点：
 
-(HEX - `0x100000`)/`0x200000` = Slide Value in HEX
+(十六进制值 - `0x100000`)/`0x200000` = 十六进制 slide 值
 
-`0x100000` + (Slide Value in HEX * `0x200000`) = Your original HEX value(if not then add +1 to your slide value)
+`0x100000` + (十六进制 slide 值 * `0x200000`) = 你原始的十六进制值（如果不等，就给 slide 值加 +1）
 
-With this formula in mind, the highest Start value you would be able to use to give you a low enough slide value would be 0x20100000.
+记住这个公式，你能使用的、能得到足够小的 slide 值的最高 Start 值就是 0x20100000。
 
-Now navigate into your config.plist and add your slide value with the rest of your boot arguments(for us it would be `slide=0` when using `0x100000`). If this value still gives you errors then you may proceed to the second-largest `Start` value and so on.
+现在进入你的 config.plist，把 slide 值和其他启动参数放在一起（对我们来说，使用 `0x100000` 时就是 `slide=0`）。如果这个值仍然报错，就尝试第二大的 `Start` 值，依此类推。
 
-Sometimes you may find that when you calculate slide that you receive super small values like `slide=-0.379150390625`, when this happens round this to `slide=0`.
+有时你会发现计算出的 slide 值是非常小的数，比如 `slide=-0.379150390625`，遇到这种情况请四舍五入为 `slide=0`。
 
-And for users who are having issues finding their slide value can also type `$slide [insert largest #Pages value]` in the #Sandbox channel on the [r/Hackintosh Discord](https://discord.gg/u8V7N5C)
+另外，找不到合适 slide 值的用户，也可以在 [r/Hackintosh Discord](https://discord.gg/u8V7N5C) 的 #Sandbox 频道输入 `$slide [insert largest #Pages value]`。
 
-> But this is soooooo hard
+> 可这也太难了吧
 
-Well fret not, for there is a simple solution. After running `memmap` in the shell, run:
+别担心，还有一个简单的办法。在 shell 中运行 `memmap` 之后，执行：
 
 ```
 shell> fs0: //replace with your USB
@@ -152,15 +152,17 @@ Directory of fs0:\
 fs0:\> memmap > memmap.txt
 ```
 
-This will add a `memmap.txt` file to the root of your EFI, you can then proceed to drop it into the r/Hackintosh discord in the #Sandbox channel and type `$slide [insert a link to memmap.txt]`
+这会在 EFI 根目录下添加一个 `memmap.txt` 文件，然后你可以把它发到 r/Hackintosh Discord 的 #Sandbox 频道，并输入 `$slide [insert a link to memmap.txt]`。
 
-## Using DevirtualiseMmio
+<a id="using-devirtualisemmio"></a>
 
-DevirtualiseMmio is quite an interesting quirk, specifically in that it gets around a huge hurdle with many PCI device systems like some Z390 boards and virtually all HEDT boards like X99 and X299. How it does this is it takes MMIO regions and removes runtime attributes allowing them to be used as space for the kernel to sit comfortably, pair this with `ProvideCustomSlide` quirk means we can keep the security feature of slide while also getting a bootable machine.
+## 使用 DevirtualiseMmio
 
-For extremely problematic systems like Threadripper TRX40 19h, we need to find specific regions that aren't required for proper operation. This is where `MmioWhitelist` comes into play. Note that whitelisting isn't required for most systems
+DevirtualiseMmio 是一个相当有趣的 Quirk，特别是它能为许多拥有大量 PCI 设备的系统解决一个巨大的障碍，比如某些 Z390 主板，以及几乎所有 HEDT 主板（如 X99 和 X299）。它的做法是接管 MMIO 区域并移除其运行时属性，让这些区域可以作为内核舒适运行的空间；再配合 `ProvideCustomSlide` Quirk，我们既能保留 slide 这一安全特性，又能得到一台可以启动的机器。
 
-If you run the debug version of OpenCore with DevirtualiseMmio, you'll notice this in your logs:
+对于 Threadripper TRX40 19h 这类问题极其严重的系统，我们需要找出那些并非正常运行所必需的特定区域。这时就轮到 `MmioWhitelist` 登场了。请注意大多数系统不需要设置白名单。
+
+如果在启用 DevirtualiseMmio 的情况下运行 OpenCore 的调试版本，你会在日志中注意到以下内容：
 
 ```
 21:495 00:009 OCABC: MMIO devirt start
@@ -173,11 +175,11 @@ If you run the debug version of OpenCore with DevirtualiseMmio, you'll notice th
 21:520 00:003 OCABC: MMIO devirt end, saved 278608 KB
 ```
 
-* Note: See [OpenCore Debugging](../troubleshooting/debug.md) on how to enable logging to file
+* 注意：如何启用日志写入文件，请参见 [OpenCore 调试](../troubleshooting/debug.md)
 
-So we have 6 regions we need to go through and see which are bad, best idea is to block all MMIO sections *except* one and try each region to get a list of good regions.
+这里我们有 6 个区域需要逐一检查哪些是有问题的。最好的办法是先屏蔽除其中一个之外的所有 MMIO 段，逐个尝试每个区域，从而得到一份可用区域的列表。
 
-Now lets take the above example and create our own MmioWhitelist, we'll need to first convert the address from hexadecimal to decimal:
+现在就用上面的例子来创建我们自己的 MmioWhitelist，首先需要把地址从十六进制转换为十进制：
 
 * MMIO devirt 0x60000000 -> 1610612736
 * MMIO devirt 0xFE000000 -> 4261412864
@@ -186,6 +188,6 @@ Now lets take the above example and create our own MmioWhitelist, we'll need to 
 * MMIO devirt 0xFEE00000 -> 4276092928
 * MMIO devirt 0xFF000000 -> 4278190080
 
-Should look something like this when done:
+完成后应该看起来像这样：
 
 ![](../images/extras/kaslr-fix-md/mmio-white.png)

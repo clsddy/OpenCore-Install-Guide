@@ -1,12 +1,12 @@
-# Miscellaneous Issues
+# 其他杂项问题
 
-Miscellaneous issues not revolving around macOS itself such as multibooting.
+与 macOS 本身无关的杂项问题，例如多系统启动等。
 
 [[toc]]
 
-## Can't run `acpidump.efi`
+## 无法运行 `acpidump.efi`
 
-Call upon OpenCore shell:
+请在 OpenCore shell 中执行：
 
 ```
 shell> fs0: //replace with proper drive
@@ -21,81 +21,81 @@ fs0:\> cd EFI\OC\Tools //note that its with forward slashes
 fs0:\EFI\OC\Tools> acpidump.efi -b -n DSDT -z
 ```
 
-## Fixing SSDTTime: `Could not locate or download iasl!`
+## 修复 SSDTTime：`Could not locate or download iasl!`
 
-This is usually due to an outdated version of Python, try either updating Python or add iasl to the scripts folder for SSDTTime:
+这通常是由于 Python 版本过旧，请尝试更新 Python，或将 iasl 添加到 SSDTTime 的 scripts 文件夹中：
 
-* [iasl macOS version](https://bitbucket.org/RehabMan/acpica/downloads/iasl.zip)
-* [iasl Windows version](https://acpica.org/downloads/binary-tools)
-* [iasl Linux version](http://amdosx.kellynet.nl/iasl.zip)
+* [iasl macOS 版本](https://bitbucket.org/RehabMan/acpica/downloads/iasl.zip)
+* [iasl Windows 版本](https://acpica.org/downloads/binary-tools)
+* [iasl Linux 版本](http://amdosx.kellynet.nl/iasl.zip)
 
-## Fix Python: `Python is not installed or not found on PATH`
+## 修复 Python：`Python is not installed or not found on PATH`
 
-Easy fix, download and install the latest python:
+很容易解决，下载并安装最新版 Python：
 
-* [macOS link](https://www.python.org/downloads/macos)
-* [Windows link](https://www.python.org/downloads/windows/)
-* [Linux link](https://www.python.org/downloads/source/)
+* [macOS 链接](https://www.python.org/downloads/macos)
+* [Windows 链接](https://www.python.org/downloads/windows/)
+* [Linux 链接](https://www.python.org/downloads/source/)
 
-Make sure `Add Python to PATH`
+请确保勾选 `Add Python to PATH`
 
 ![](../../images/troubleshooting/troubleshooting-md/python-path.png)
 
-## Windows Startup Disk can't see APFS drives
+## Windows 启动磁盘看不到 APFS 驱动器
 
-* Outdated BootCamp drivers(generally ver 6.0 will come with brigadier, BootCamp Utility in macOS provides newer version like ver 6.1). CorpNewt has also forked brigadier fixing these issues as well: [CorpNewt's brigadier](https://github.com/corpnewt/brigadier)
+* BootCamp 驱动过旧（通常 brigadier 附带的是 6.0 版，而 macOS 中的 BootCamp 实用工具提供更新的版本，如 6.1 版）。CorpNewt 也 fork 了 brigadier 来修复这些问题：[CorpNewt 的 brigadier](https://github.com/corpnewt/brigadier)
 
-## Incorrect resolution with OpenCore
+## OpenCore 分辨率不正确
 
-* Follow [Fixing Resolution and Verbose](https://dortania.github.io/OpenCore-Post-Install/cosmetic/verbose.html) for correct setup, set `UIScale` to `2` for HiDPI
-* Users also have noticed that setting `ConsoleMode` to Max will sometimes fail, leaving it empty can help
+* 按照 [修复分辨率与啰嗦模式](https://dortania.github.io/OpenCore-Post-Install/cosmetic/verbose.html) 进行正确设置；如需 HiDPI，将 `UIScale` 设为 `2`
+* 用户还发现，将 `ConsoleMode` 设为 Max 有时会失败，将其留空可能会有帮助
 
-## Can't find Windows/BootCamp drive in picker
+## 在选择器中找不到 Windows/BootCamp 驱动器
 
-So with OpenCore, we have to note that legacy Windows installs are not supported, only UEFI. Most installs now are UEFI based but those made by BootCamp Assistant are legacy based, so you'll have to find other means to make an installer(Google's your friend). This also means MasterBootRecord/Hybrid partitions are also broken so you'll need to format the drive you want to install onto with DiskUtility. See the [Multiboot Guide](https://dortania.github.io/OpenCore-Multiboot/) on best practices
+关于 OpenCore，需要说明的是：我们不支持 legacy（传统方式）的 Windows 安装，仅支持 UEFI。现在大多数安装都是基于 UEFI 的，但 BootCamp Assistant 创建的安装是基于 legacy 的，因此你必须另寻办法来制作安装程序（善用 Google）。这也意味着 MasterBootRecord/Hybrid 分区同样无法工作，所以你需要用磁盘工具（DiskUtility）格式化要安装到的驱动器。有关最佳实践，请参阅[多系统引导指南](https://dortania.github.io/OpenCore-Multiboot/)。
 
-Now to get onto troubleshooting:
+下面开始排查：
 
-* Make sure `Misc -> Security -> ScanPolicy` is set to `0` to show all drives
-* Enable `Misc -> Boot -> Hideself` when Windows bootloader is located on the same drive
+* 确保 `Misc -> Security -> ScanPolicy` 设为 `0`，以显示所有驱动器
+* 当 Windows 引导程序位于同一块驱动器上时，启用 `Misc -> Boot -> Hideself`
 
-## Selecting Startup Disk doesn't apply correctly
+## 选择启动磁盘后设置未正确生效
 
-If you're having issues with Startup Disk correctly applying your new boot entry, this is most likely caused by a missing `DevicePathsSupported` in your I/O Registry. To resolve this, ensure you are using `PlatformInfo -> Automatic -> True`
+如果你在“启动磁盘”中正确应用新的启动项时遇到问题，这很可能是因为 I/O Registry 中缺少 `DevicePathsSupported`。要解决此问题，请确保你使用的是 `PlatformInfo -> Automatic -> True`
 
-Example of missing `DevicePathsSupported`:
+缺少 `DevicePathsSupported` 的示例：
 
-* [Default DevicePath match failure due to different PciRoot #664](https://github.com/acidanthera/bugtracker/issues/664#issuecomment-663873846)
+* [因 PciRoot 不同导致默认 DevicePath 匹配失败 #664](https://github.com/acidanthera/bugtracker/issues/664#issuecomment-663873846)
 
-## Booting Windows results in BlueScreen or Linux crashes
+## 启动 Windows 时出现蓝屏或 Linux 崩溃
 
-This is due to alignment issues, make sure `SyncRuntimePermissions` is enabled on firmwares supporting MATs. Check your logs whether your firmware supports Memory Attribute Tables(generally seen on 2018 firmwares and newer)
+这是由于对齐问题，请确保在支持 MAT 的固件上启用 `SyncRuntimePermissions`。查看你的日志，确认固件是否支持 Memory Attribute Tables（内存属性表，一般见于 2018 年及以后的固件）
 
-Common Windows error code:
+常见的 Windows 错误代码：
 
 * `0xc000000d`
 
-## Booting Windows error: `OCB: StartImage failed - Already started`
+## 启动 Windows 报错：`OCB: StartImage failed - Already started`
 
-This is due to OpenCore getting confused when trying to boot Windows and accidentally thinking it's booting OpenCore. This can be avoided by either move Windows to it's own drive *or* adding a custom drive path under BlessOverride. See [Configuration.pdf](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.pdf) for more details.
+这是由于 OpenCore 在尝试启动 Windows 时产生混淆，误以为自己在启动 OpenCore。可以通过将 Windows 移到独立的驱动器，*或者*在 BlessOverride 下添加自定义驱动器路径来避免此问题。更多详情请参阅 [Configuration.pdf](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.pdf)。
 
-## iASL warning, only X unresolved
+## iASL 警告：仅 X 个未解析
 
-If you try to decompile your DSDT and get an error similar to this:
+如果你尝试反编译 DSDT 并得到类似下面的错误：
 
 ```
 iASL Warning: There were 19 external control methods found during disassembly, but only 0 were resolved (19 unresolved)
 ```
 
-This happens when one ACPI table requires the rest for proper referencing, it does not accept the creation of DSDTs as we're only using it for creating a select few SSDTs. For those who are worried, you can run the following:
+这是因为一个 ACPI 表需要其余 ACPI 表才能正确引用，而 iASL 并不接受单独创建 DSDT，因为我们只是用它来创建少数几个 SSDT。如果你仍有顾虑，可以运行以下命令：
 
 ```
 iasl * [insert all ACPI files here]
 ```
 
-## Time inconsistency between macOS and Windows
+## macOS 与 Windows 时间不一致
 
-This is due to macOS using Universal Time while Windows relies on Greenwich time, so you'll need to force one OS to a different way of measuring time. We highly recommend modifying Windows instead as it's far less destructive and painful:
+这是由于 macOS 使用世界标准时间（UTC），而 Windows 依赖格林威治时间，因此你需要强制其中一个操作系统改用不同的计时方式。我们强烈建议修改 Windows，因为这样做破坏性小得多，也不那么痛苦：
 
-* [Install Bootcamp utilities](https://dortania.github.io/OpenCore-Post-Install/multiboot/bootcamp.html)
-* [Modify Windows' registry](https://superuser.com/q/494432)
+* [安装 Bootcamp 实用工具](https://dortania.github.io/OpenCore-Post-Install/multiboot/bootcamp.html)
+* [修改 Windows 注册表](https://superuser.com/q/494432)

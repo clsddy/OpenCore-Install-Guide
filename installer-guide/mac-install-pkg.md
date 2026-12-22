@@ -1,6 +1,6 @@
-# Legacy macOS: Offline Method
+# 旧版 macOS：离线方法（Offline Method）
 
-This method allows us to download full installers from Apple, however is limited to the following macOS versions:
+这种方法可以让我们从 Apple 下载完整的安装程序，但仅限于以下 macOS 版本：
 
 * Lion (10.7)
 * Mountain Lion (10.8)
@@ -10,56 +10,58 @@ This method allows us to download full installers from Apple, however is limited
 
 ::: tip
 
-Mavericks (10.9) is not available with this method. See [Legacy macOS: Online Method](./mac-install-recovery.md) for this version.
+此方法不提供 Mavericks (10.9)。该版本请参阅 [旧版 macOS：在线方法（Legacy macOS: Online Method）](./mac-install-recovery.md)。
 
 :::
 
-To start, go to one of the following links:
+首先，打开以下链接之一：
 
-* [Mac OS X Lion Installer](https://support.apple.com/kb/DL2077)
-* [Mac OS X Mountain Lion Installer](https://support.apple.com/kb/DL2076)
-* [How to get old versions of macOS](https://support.apple.com/en-us/HT211683) (for 10.10 - 10.12 installers)
+* [Mac OS X Lion 安装程序](https://support.apple.com/kb/DL2077)
+* [Mac OS X Mountain Lion 安装程序](https://support.apple.com/kb/DL2076)
+* [如何获取旧版 macOS（How to get old versions of macOS）](https://support.apple.com/en-us/HT211683)（适用于 10.10 - 10.12 安装程序）
 
-Download your desired version and a .dmg file should be provided, with a .pkg inside.
+下载你需要的版本，应该会得到一个 .dmg 文件，里面包含一个 .pkg。
 
-Depending on what OS you're on, you can install this package, which will provide you with a "Install (macOS version).app" and head to [Setting up the installer](#setting-up-the-installer); however if you receive this error:
+根据你当前使用的操作系统，你可以安装这个软件包，它会为你提供一个 “Install (macOS version).app”，然后前往 [设置安装盘（Setting up the installer）](#setting-up-the-installer)；但如果你遇到以下错误：
 
 ![](../images/installer-guide/legacy-mac-install-md/unsupported.png)
 
-Your SMBIOS is too new to run that version natively (even if you're trying to make a USB for a different computer, it still checks). This means we'll need to manually extract the installer.
+这说明你的 SMBIOS 太新，无法原生运行该版本（即使你是在为另一台电脑制作 U 盘，它也照样检查）。这意味着我们需要手动提取安装程序。
 
-### Extracting the Installer
+<a id="setting-up-the-installer"></a>
 
-To start, grab the InstallMacOSX/InstallOS.dmg and mount it:
+### 提取安装程序（Extracting the Installer）
+
+首先，获取 InstallMacOSX/InstallOS.dmg 并挂载它：
 
 ![](../images/installer-guide/legacy-mac-install-md/mount.png)
 
-Next, let's open up a Terminal window and extract the package to a folder on our desktop. This may take a while.
+接下来，打开一个终端窗口，把软件包解压到桌面上的一个文件夹中。这可能需要一段时间。
 
-* For Lion and Mountain Lion:
+* 对于 Lion 和 Mountain Lion：
 
 ```sh
 cd ~/Desktop
 pkgutil --expand-full "/Volumes/Install Mac OS X/InstallMacOSX.pkg" OSInstaller
 ```
 
-* For Yosemite and El Capitan:
+* 对于 Yosemite 和 El Capitan：
 
 ```sh
 cd ~/Desktop
 pkgutil --expand-full "/Volumes/Install OS X/InstallMacOSX.pkg" OSInstaller
 ```
 
-* For Sierra:
+* 对于 Sierra：
 
 ```sh
 cd ~/Desktop
 pkgutil --expand-full "/Volumes/Install macOS/InstallOS.pkg" OSInstaller
 ```
 
-Next, run the following (one at a time):
+接下来，依次运行以下命令（一次一组）：
 
-* Lion:
+* Lion：
 
 ```sh
 cd OSInstaller/InstallMacOSX.pkg
@@ -67,7 +69,7 @@ mv InstallESD.dmg "Payload/Install Mac OS X Lion.app/Contents/SharedSupport/"
 mv "Payload/Install Mac OS X Lion.app" /Applications
 ```
 
-* Mountain Lion:
+* Mountain Lion：
 
 ```sh
 cd OSInstaller/InstallMacOSX.pkg
@@ -75,7 +77,7 @@ mv InstallESD.dmg "Payload/Install OS X Mountain Lion.app/Contents/SharedSupport
 mv "Payload/Install OS X Mountain Lion.app" /Applications
 ```
 
-* Yosemite:
+* Yosemite：
 
 ```sh
 cd OSInstaller/InstallMacOSX.pkg
@@ -83,7 +85,7 @@ mv InstallESD.dmg "Payload/Install OS X Yosemite.app/Contents/SharedSupport/"
 mv "Payload/Install OS X Yosemite.app" /Applications
 ```
 
-* El Capitan:
+* El Capitan：
 
 ```sh
 cd OSInstaller/InstallMacOSX.pkg
@@ -91,7 +93,7 @@ mv InstallESD.dmg "Payload/Install OS X El Capitan.app/Contents/SharedSupport/"
 mv "Payload/Install OS X El Capitan.app" /Applications
 ```
 
-* Sierra:
+* Sierra：
 
 ```sh
 cd OSInstaller/InstallOS.pkg
@@ -99,4 +101,4 @@ mv InstallESD.dmg "Payload/Install macOS Sierra.app/Contents/SharedSupport/"
 mv "Payload/Install macOS Sierra.app" /Applications
 ```
 
-### Once you're finished, you can head to [Setting up the installer](./mac-install.md#setting-up-the-installer)
+### 完成后，可以前往 [设置安装盘（Setting up the installer）](./mac-install.md#setting-up-the-installer)

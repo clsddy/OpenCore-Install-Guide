@@ -2,6 +2,6 @@
 search: false
 ---
 
-# Selecting the right SMBIOS
+# 选择合适的 SMBIOS
 
-Page has been moved here: [Choosing the right SMBIOS](https://dortania.github.io/OpenCore-Install-Guide/extras/smbios-support.html)
+本页面已迁移至：[选择合适的 SMBIOS](https://dortania.github.io/OpenCore-Install-Guide/extras/smbios-support.html)

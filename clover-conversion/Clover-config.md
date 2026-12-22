@@ -2,233 +2,233 @@
 search: false
 ---
 
-# Converting common properties from Clover to OpenCore
+# 把 Clover 中的常用属性转换到 OpenCore
 
-So this little(well not so little as I reread this...) page is for users who are having issues migrating from Clover to OpenCore as some of their legacy quirks are required or the Configuration.pdf isn't well suited for laptop users.  
+所以这一页（嗯，重读一遍后发现并不算小……）是写给那些从 Clover 迁移到 OpenCore 时遇到困难的用户：他们的一些旧式 quirks 仍然必需，而 Configuration.pdf 对笔记本用户来说又不太友好。
 
-# Kexts and Firmware drivers
+# Kext 与固件驱动
 
-See [Kexts and Firmware drivers](https://github.com/dortania/OpenCore-Install-Guide/blob/master/clover-conversion/clover-efi.md).
+参见 [Kext 与固件驱动](https://github.com/dortania/OpenCore-Install-Guide/blob/master/clover-conversion/clover-efi.md)。
 
 # Acpi
 
-**ACPI Renames**:
+**ACPI 重命名（ACPI Renames）**：
 
-So with the transition from Clover to OpenCore we should start removing unneeded patches you may have carried along for some time:
+从 Clover 迁移到 OpenCore 后，我们应当着手移除那些你可能沿用已久的、不再需要的补丁：
 
-* EHCI Patches: Recommended to power off the controller with [SSDT-EHCx_OFF](https://github.com/acidanthera/OpenCorePkg/tree/master/Docs/AcpiSamples/Source/SSDT-EHCx_OFF.dsl). Skylake and newer users do not have an EHCI controller so no need for this.
-  * change EHC1 to EH01
-  * change EHC2 to EH02
-* XHCI Patches: Not needed once an [Injector kext](https://github.com/corpnewt/USBMap) is made
-  * change XHCI to XHC
-  * change XHC1 to XHC
-* SATA patches: Purely cosmetic in macOS now
-  * change SAT0 to SATA
-  * change SAT1 to SATA
-* IMEI Patches: Handled by [WhateverGreen](https://github.com/acidanthera/whatevergreen/releases)
-  * change HECI to IMEI
-  * change HEC1 to IMEI
-  * change MEI to IMEI
-  * change IDER to MEID
-* GFX patches: Handled by [WhateverGreen](https://github.com/acidanthera/whatevergreen/releases)
-  * change GFX0 to IGPU
-  * change PEG0 to GFX0
-  * change PEGP to GFX0
-  * change SL01 to PEGP
-* EC Patches: See here on best solution: [Getting started with ACPI](https://dortania.github.io/Getting-Started-With-ACPI/)
-  * change EC0 to EC
-  * change H_EC to EC
-  * change ECDV to EC
-  * change PGEC to EC
-* Audio renames: Handled by [AppleALC](https://github.com/acidanthera/AppleALC)
-  * change HDAS to HDEF
-  * change CAVS to HDEF
-  * change AZAL to HDEF
-  * change ALZA to HDEF
-  * change B0D3 to HDAU
-* Z390 BIOS RTC bug fix: See here on best solution: [Getting started with ACPI](https://dortania.github.io/Getting-Started-With-ACPI/)(SSDT-AWAC)
-  * change STAS to [Blank]
-  * Fix Z390 BIOS DSDT Device(RTC) bug
-  * Fix 300-series RTC Bug
-* NVMe patches: [NVMeFix](https://github.com/acidanthera/NVMeFix) fixes power management
-  * change PXSX to ANS1
-  * change PXSX to ANS2
-* Airport/WiFi Patches: [AirportBrcmFixup](https://github.com/acidanthera/AirportBrcmFixup)
-  * change PXSX to ARPT
-* Other purely cosmetic patches:
-  * change LPC0 to LPCB(use [SSDT-SBUS-MCHC](https://github.com/acidanthera/OpenCorePkg/tree/master/Docs/AcpiSamples/Source/SSDT-SBUS-MCHC.dsl) for fixing SMBUS support)
-  * change PC00 to PCIO
-  * change FPU to MATH
-  * change TMR to TIMR
-  * change PIC to IPIC
-  * change GBE1 to ETH0
+* EHCI 补丁：建议使用 [SSDT-EHCx_OFF](https://github.com/acidanthera/OpenCorePkg/tree/master/Docs/AcpiSamples/Source/SSDT-EHCx_OFF.dsl) 关闭控制器。Skylake 及更新平台的用户没有 EHCI 控制器，因此无需此项。
+  * 将 EHC1 改为 EH01
+  * 将 EHC2 改为 EH02
+* XHCI 补丁：制作好[注入器 kext](https://github.com/corpnewt/USBMap) 后就不再需要
+  * 将 XHCI 改为 XHC
+  * 将 XHC1 改为 XHC
+* SATA 补丁：在现在的 macOS 中纯属装饰性改动
+  * 将 SAT0 改为 SATA
+  * 将 SAT1 改为 SATA
+* IMEI 补丁：由 [WhateverGreen](https://github.com/acidanthera/whatevergreen/releases) 处理
+  * 将 HECI 改为 IMEI
+  * 将 HEC1 改为 IMEI
+  * 将 MEI 改为 IMEI
+  * 将 IDER 改为 MEID
+* GFX 补丁：由 [WhateverGreen](https://github.com/acidanthera/whatevergreen/releases) 处理
+  * 将 GFX0 改为 IGPU
+  * 将 PEG0 改为 GFX0
+  * 将 PEGP 改为 GFX0
+  * 将 SL01 改为 PEGP
+* EC 补丁：最佳方案请看这里：[ACPI 入门](https://dortania.github.io/Getting-Started-With-ACPI/)
+  * 将 EC0 改为 EC
+  * 将 H_EC 改为 EC
+  * 将 ECDV 改为 EC
+  * 将 PGEC 改为 EC
+* 音频重命名：由 [AppleALC](https://github.com/acidanthera/AppleALC) 处理
+  * 将 HDAS 改为 HDEF
+  * 将 CAVS 改为 HDEF
+  * 将 AZAL 改为 HDEF
+  * 将 ALZA 改为 HDEF
+  * 将 B0D3 改为 HDAU
+* Z390 BIOS RTC bug 修复：最佳方案请看这里：[ACPI 入门](https://dortania.github.io/Getting-Started-With-ACPI/)（SSDT-AWAC）
+  * 将 STAS 改为 [Blank]
+  * 修复 Z390 BIOS DSDT Device(RTC) bug
+  * 修复 300 系列 RTC bug
+* NVMe 补丁：[NVMeFix](https://github.com/acidanthera/NVMeFix) 可修复电源管理
+  * 将 PXSX 改为 ANS1
+  * 将 PXSX 改为 ANS2
+* Airport/WiFi 补丁：[AirportBrcmFixup](https://github.com/acidanthera/AirportBrcmFixup)
+  * 将 PXSX 改为 ARPT
+* 其他纯装饰性的补丁：
+  * 将 LPC0 改为 LPCB（可用 [SSDT-SBUS-MCHC](https://github.com/acidanthera/OpenCorePkg/tree/master/Docs/AcpiSamples/Source/SSDT-SBUS-MCHC.dsl) 修复 SMBUS 支持）
+  * 将 PC00 改为 PCIO
+  * 将 FPU 改为 MATH
+  * 将 TMR 改为 TIMR
+  * 将 PIC 改为 IPIC
+  * 将 GBE1 改为 ETH0
 
-**Patches**
+**补丁（Patches）**
 
-* TgtBridge patches:
+* TgtBridge 补丁：
   * `ACPI -> Patch -> ... -> Base`
 
-* DisableASPM:
+* DisableASPM：
   * `DeviceProperties -> Add -> PciRoot... -> pci-aspm-default | Data | <00>`
 
-* HaltEnabler:
+* HaltEnabler：
   * `ACPI -> Quirks -> FadtEnableReset -> YES`
 
-**Fixes**:
+**修复项（Fixes）**：
 
-* **FixAirport**:
+* **FixAirport**：
   * [AirportBrcmFixup](https://github.com/acidanthera/AirportBrcmFixup)
-* **FixIPIC**:
-  * CorpNewt's [SSDTTime](https://github.com/corpnewt/SSDTTime) to make the proper SSDT, `FixHPET - Patch out IRQ Conflicts`
+* **FixIPIC**：
+  * 使用 CorpNewt 的 [SSDTTime](https://github.com/corpnewt/SSDTTime) 生成合适的 SSDT：`FixHPET - Patch out IRQ Conflicts`
 
-* **FixSBUS**:
+* **FixSBUS**：
   * [SSDT-SBUS-MCHC](https://github.com/acidanthera/OpenCorePkg/tree/master/Docs/AcpiSamples/Source/SSDT-SBUS-MCHC.dsl)
 
-* **FixShutdown**:
+* **FixShutdown**：
   * [FixShutdown-USB-SSDT](https://github.com/dortania/OpenCore-Post-Install/blob/master/extra-files/FixShutdown-USB-SSDT.dsl)
-  * [`_PTS` to `ZPTS` Patch](https://github.com/dortania/OpenCore-Post-Install/blob/master/extra-files/FixShutdown-Patch.plist)
-  * This will not harm Windows or Linux installs as this is just adding missing methods that should've been there to start with. *Blame the firmware writers*
+  * [`_PTS` 改为 `ZPTS` 的补丁](https://github.com/dortania/OpenCore-Post-Install/blob/master/extra-files/FixShutdown-Patch.plist)
+  * 这不会影响 Windows 或 Linux 的安装，因为它只是补上了本来一开始就应该存在的缺失方法。*要怪就怪写固件的人*
 
-* **FixDisplay**:
-  * Manual framebuffer patching, WhateverGreen does most of the work already
+* **FixDisplay**：
+  * 手动修补帧缓冲，WhateverGreen 已经完成了大部分工作
 
-* **FixHDA**:
-  * Handled by AppleALC
-* **FixHPET**:
-  * CorpNewt's [SSDTTime](https://github.com/corpnewt/SSDTTime) to make the proper SSDT, `FixHPET - Patch out IRQ Conflicts`
-* **FixSATA**:
+* **FixHDA**：
+  * 由 AppleALC 处理
+* **FixHPET**：
+  * 使用 CorpNewt 的 [SSDTTime](https://github.com/corpnewt/SSDTTime) 生成合适的 SSDT：`FixHPET - Patch out IRQ Conflicts`
+* **FixSATA**：
   * `Kernel -> Quirks -> ExternalDiskIcons -> YES`
 
-* **FixADP1**:
-  * Renames device `AC0_` to `ADP1`, see [Rename-SSDT](https://github.com/dortania/OpenCore-Install-Guide/blob/master/extra-files/Rename-SSDT.dsl) for an example
-  * Also injects `Name (_PRW, Package (0x02) {0x1C,0x03})` into the device if not present. [Source](https://github.com/CloverHackyColor/CloverBootloader/blob/81f2b91b1552a4387abaa2c48a210c63d5b6233c/rEFIt_UEFI/Platform/FixBiosDsdt.cpp#L1677-L1692)
+* **FixADP1**：
+  * 把设备 `AC0_` 重命名为 `ADP1`，示例见 [Rename-SSDT](https://github.com/dortania/OpenCore-Install-Guide/blob/master/extra-files/Rename-SSDT.dsl)
+  * 如果设备中没有 `Name (_PRW, Package (0x02) {0x1C,0x03})`，还会把它注入进去。[源码](https://github.com/CloverHackyColor/CloverBootloader/blob/81f2b91b1552a4387abaa2c48a210c63d5b6233c/rEFIt_UEFI/Platform/FixBiosDsdt.cpp#L1677-L1692)
 
-* **FixRTC**:
-  * CorpNewt's [SSDTTime](https://github.com/corpnewt/SSDTTime) to make the proper SSDT, `FixHPET - Patch out IRQ Conflicts`
-* **FixTMR**:
-  * CorpNewt's [SSDTTime](https://github.com/corpnewt/SSDTTime) to make the proper SSDT, `FixHPET - Patch out IRQ Conflicts`
+* **FixRTC**：
+  * 使用 CorpNewt 的 [SSDTTime](https://github.com/corpnewt/SSDTTime) 生成合适的 SSDT：`FixHPET - Patch out IRQ Conflicts`
+* **FixTMR**：
+  * 使用 CorpNewt 的 [SSDTTime](https://github.com/corpnewt/SSDTTime) 生成合适的 SSDT：`FixHPET - Patch out IRQ Conflicts`
 
-* **AddPNLF**:
-  * See [SSDT-PNLF](https://dortania.github.io/Getting-Started-With-ACPI/Laptops/backlight.html)
-* **AddMCHC**:
+* **AddPNLF**：
+  * 参见 [SSDT-PNLF](https://dortania.github.io/Getting-Started-With-ACPI/Laptops/backlight.html)
+* **AddMCHC**：
   * [SSDT-SBUS-MCHC](https://github.com/acidanthera/OpenCorePkg/tree/master/Docs/AcpiSamples/Source/SSDT-SBUS-MCHC.dsl)
-* **AddIMEI**:
+* **AddIMEI**：
   * [SSDT-SBUS-MCHC](https://github.com/acidanthera/OpenCorePkg/tree/master/Docs/AcpiSamples/Source/SSDT-SBUS-MCHC.dsl)
-  * WhateverGreen will also handle fixing IMEI naming
-  * For Sandy Bridge on Z77 or IvyBridge on Z67, the IMEI will need to be faked: [SSDT-IMEI](https://github.com/acidanthera/OpenCorePkg/tree/master/Docs/AcpiSamples/Source/SSDT-IMEI.dsl)
-* **FakeLPC**:
+  * WhateverGreen 也会负责修正 IMEI 的命名
+  * 对于 Z77 上的 Sandy Bridge 或 Z67 上的 Ivy Bridge，需要伪造 IMEI：[SSDT-IMEI](https://github.com/acidanthera/OpenCorePkg/tree/master/Docs/AcpiSamples/Source/SSDT-IMEI.dsl)
+* **FakeLPC**：
   * `DeviceProperties -> Add -> PciRoot... -> device-id`
-  * You'll want to spoof it to a supported LPC controller already in AppleLPC
+  * 你需要把它伪造成 AppleLPC 中已支持的 LPC 控制器
 
-* **FixIntelGfx**:
-  * WhateverGreen handles this
+* **FixIntelGfx**：
+  * WhateverGreen 可处理此项
 
-* **AddHDMI**:
-  * WhateverGreen handles this
+* **AddHDMI**：
+  * WhateverGreen 可处理此项
 
-**DropTables**:
+**DropTables**：
 
 * `ACPI -> Delete`
 
-**SSDT**:
+**SSDT**：
 
-* **PluginType**:
+* **PluginType**：
   * [SSDT-PLUG](https://dortania.github.io/Getting-Started-With-ACPI/Universal/plug.html)
-  * See [Getting started with ACPI](https://dortania.github.io/Getting-Started-With-ACPI/) for more details
+  * 更多细节见 [ACPI 入门](https://dortania.github.io/Getting-Started-With-ACPI/)
 
-* **Generate P States**: [ssdtPRGen.sh](https://github.com/Piker-Alpha/ssdtPRGen.sh)(For Sandy Bridge and IvyBridge)
-* **Generate C States**: [ssdtPRGen.sh](https://github.com/Piker-Alpha/ssdtPRGen.sh)(For Sandy Bridge and IvyBridge)
+* **Generate P States**：[ssdtPRGen.sh](https://github.com/Piker-Alpha/ssdtPRGen.sh)（适用于 Sandy Bridge 和 Ivy Bridge）
+* **Generate C States**：[ssdtPRGen.sh](https://github.com/Piker-Alpha/ssdtPRGen.sh)（适用于 Sandy Bridge 和 Ivy Bridge）
 
-# Boot
+# 启动（Boot）
 
-**Boot Argument**:
+**启动参数（Boot Argument）**：
 
 * `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> boot-args`
 
-**NeverHibernate**:
+**NeverHibernate**：
 
 * `Misc -> Boot -> HibernateMode -> None`
 
-**Default Boot Volume**:
+**默认启动卷（Default Boot Volume）**：
 
 * `Misc -> Security -> AllowSetDefault -> True`
-  * Press Ctrl+Enter in the picker to set default device
-* Alternative is Startup Disk in macOS's System Preferences, just like on real Macs
+  * 在选择器中按 Ctrl+Enter 即可设置默认启动设备
+* 另一种方式是在 macOS 的“系统偏好设置”中使用启动磁盘，和真 Mac 一样
 
-# Boot Graphics
+# 启动界面（Boot Graphics）
 
-**DefaultBackgroundColor**:
+**DefaultBackgroundColor**：
 
 * `NVRAM -> Add -> 4D1EDE05-38C7-4A6A-9CC6-4BCCA8B38C14 -> DefaultBackgroundColor`
-  * `00000000`: Syrah Black
-  * `BFBFBF00`: Light Gray
-  * To calculate your own, convert an `RGB` value to `HEX`
+  * `00000000`：Syrah Black（深空黑）
+  * `BFBFBF00`：Light Gray（浅灰）
+  * 要计算自己的颜色值，把 `RGB` 值转换为 `HEX` 即可
 
-**EFILoginHiDPI**:
+**EFILoginHiDPI**：
 
-* Clover only flag, for OpenCore UI scaling see UIScale and `UEFI -> Output`
+* 这是 Clover 独有的标志；OpenCore 的界面缩放请参见 UIScale 与 `UEFI -> Output`
 
-**flagstate**:
+**flagstate**：
 
 * `NVRAM -> Add -> 4D1EDE05-38C7-4A6A-9CC6-4BCCA8B38C14 -> flagstate | Data | <>`
-  * 0 -> `<00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000`(dumped from a mac)
-  * NVRAM location needs to be double checked for this one
+  * 0 -> `<00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000`（从 Mac 上转储得到）
+  * 这一项的 NVRAM 位置需要再次确认
 
-**UIScale**:
+**UIScale**：
 
 * `UEFI -> Quirks -> UIScale | Integer |`
-  * `1` —> 1x scaling, corresponds to normal displays.
-  * `2` —> 2x scaling, corresponds to HiDPI displays.
-  * `-1` —> leaves the current variable unchanged.
-  * `0` —> automatically chooses scaling based on the current resolution.
+  * `1` —> 1 倍缩放，对应普通显示器。
+  * `2` —> 2 倍缩放，对应 HiDPI 显示器。
+  * `-1` —> 保持当前变量不变。
+  * `0` —> 根据当前分辨率自动选择缩放比例。
 
 # CPU
 
-**Type**:
+**Type**：
 
 * `PlatformInfo -> Generic -> ProcessorType`
-* See [AppleSmBios.h](https://github.com/acidanthera/OpenCorePkg/blob/master/Include/Apple/IndustryStandard/AppleSmBios.h) for all supported values
+* 所有支持的取值见 [AppleSmBios.h](https://github.com/acidanthera/OpenCorePkg/blob/master/Include/Apple/IndustryStandard/AppleSmBios.h)
 
-**HWPEnable**: Better alternative is to properly manage `MSR 0x770` with [HWPEnable](https://github.com/headkaze/HWPEnable)
+**HWPEnable**：更好的替代方案是借助 [HWPEnable](https://github.com/headkaze/HWPEnable) 正确管理 `MSR 0x770`
 
-**QEMU**: Proper VM/KVM support is implemented in OpenCore
+**QEMU**：OpenCore 已实现完善的 VM/KVM 支持
 
-**TurboDisable**: Better alternative is to control your frequencies with [CPUFriend](https://github.com/acidanthera/CPUFriend) or [ssdtPRGen](https://github.com/Piker-Alpha/ssdtPRGen.sh)
+**TurboDisable**：更好的替代方案是使用 [CPUFriend](https://github.com/acidanthera/CPUFriend) 或 [ssdtPRGen](https://github.com/Piker-Alpha/ssdtPRGen.sh) 控制频率
 
-# Devices
+# 设备（Devices）
 
-**USB**:
+**USB**：
 
-* FixOwnership: `UEFI -> Quirk -> ReleaseUsbOwnership`
-  * You should also enable `XHCI Hand-off` in your BIOS
-* ClockID: `DeviceProperties -> Add -> PciRoot... -> AAPL,clock-id`
-* HighCurrent: `DeviceProperties -> Add -> PciRoot... -> AAPL, HighCurrent`
-  * Irrelevant for OS X 10.11 and newer
-  * Newer variant is either PowerProperties defined in `IOUSBHostFamily.kext -> AppleUSBHostPlatformProperties` or added with a USBX SSDT for Skylake SMBIOS and newer
+* FixOwnership：`UEFI -> Quirk -> ReleaseUsbOwnership`
+  * 你还应在 BIOS 中启用 `XHCI Hand-off`
+* ClockID：`DeviceProperties -> Add -> PciRoot... -> AAPL,clock-id`
+* HighCurrent：`DeviceProperties -> Add -> PciRoot... -> AAPL, HighCurrent`
+  * 对 OS X 10.11 及更新版本已无意义
+  * 新的做法是在 `IOUSBHostFamily.kext -> AppleUSBHostPlatformProperties` 中定义 PowerProperties，或者为 Skylake 及更新平台的 SMBIOS 通过 USBX SSDT 添加
 
-**Audio**:
+**音频（Audio）**：
 
-For the following, you will need to know your PciRoot for your audio controller and its name(commonly known as HDEF but also HDAS, HDAU and such), this can be found with [gfxutil](https://github.com/acidanthera/gfxutil/releases):
+以下内容需要你知道音频控制器的 PciRoot 路径和它的名称（通常叫 HDEF，也可能是 HDAS、HDAU 等），可以用 [gfxutil](https://github.com/acidanthera/gfxutil/releases) 查找：
 
 ```
 path/to/gfxutil -f HDEF
 ```
 
-* Inject: `DeviceProperties -> Add -> PciRoot... -> layout-id`
-* AFGLowPowerState: `DeviceProperties -> Add -> PciRoot... -> AFGLowPowerState -> <01000000>`
-* ResetHDA: `UEFI -> Audio -> ResetTrafficClass`
-  * Optionally there's also AppleALC's `alctsel=1` boot-arg or [JackFix](https://github.com/fewtarius/jackfix)
+* Inject：`DeviceProperties -> Add -> PciRoot... -> layout-id`
+* AFGLowPowerState：`DeviceProperties -> Add -> PciRoot... -> AFGLowPowerState -> <01000000>`
+* ResetHDA：`UEFI -> Audio -> ResetTrafficClass`
+  * 另外也可以使用 AppleALC 的 `alctsel=1` 启动参数或 [JackFix](https://github.com/fewtarius/jackfix)
 
-**Add Properties**:
+**Add Properties**：
 
-* No equivalent, need to specify with a PciRoot path
+* 没有对应项，需要通过 PciRoot 路径自行指定
 
-**Properties**:
+**Properties**：
 
 * `DeviceProperties -> Add`
 
-**FakeID**:
-For the following, you will need to know your PciRoot for your device and apply their properties with `DeviceProperties -> Add`, PciRoot can be found with [gfxutil](https://github.com/acidanthera/gfxutil/releases)
+**FakeID**：
+以下内容需要你知道设备的 PciRoot，并通过 `DeviceProperties -> Add` 应用相应属性，PciRoot 可以用 [gfxutil](https://github.com/acidanthera/gfxutil/releases) 查找
 
 * **USB**
   * `device-id`
@@ -274,30 +274,30 @@ device_type: XHCI
 * `AAPL,current-in-sleep`
 * `built-in`
 
-**ForceHPET**:
+**ForceHPET**：
 
 * `UEFI -> Quirks -> ActivateHpetSupport`
 
-# Disable Drivers
+# 禁用驱动（Disable Drivers）
 
-Just don't add your drivers to `UEFI -> Drivers`, alternatively add `#` in-front of the driver in your config.plist for OpenCore to skip it.
+只要不把你的驱动加入 `UEFI -> Drivers` 即可；另一种做法是在 config.plist 中该驱动前面加上 `#`，OpenCore 会跳过它。
 
 # Gui
 
-# Graphics
+# 显卡（Graphics）
 
-* Note: PciRoot... should be replaced with
+* 注意：PciRoot... 应替换为实际路径
 
-**InjectIntel**:
+**InjectIntel**：
 
-* [GMA Patching](https://dortania.github.io/OpenCore-Post-Install/gpu-patching/)
+* [GMA 修补](https://dortania.github.io/OpenCore-Post-Install/gpu-patching/)
 
-**InjectAti**:
+**InjectAti**：
 
 * `DeviceProperties -> Add -> PciRoot... -> device-id`
-  * ie: `<B0670000>` for the R9 390X
+  * 例如：R9 390X 使用 `<B0670000>`
 * `DeviceProperties -> Add -> PciRoot... -> @0,connector-type`
-  * You may need to add additional Connectors (ie. @1,connector-type, @2,connector-type) for the amount of ports you have. See here for the list of connector types:
+  * 根据你的接口数量，可能还需要添加更多连接器（例如 @1,connector-type、@2,connector-type）。连接器类型列表见下：
 
 ```
 LVDS                    <02 00 00 00>
@@ -310,35 +310,35 @@ HDMI                    <00 08 00 00>
 DUMMY                   <01 00 00 00>
 ```
 
-**InjectNVIDIA**:
+**InjectNVIDIA**：
 
-* [NVIDIA Patching](https://dortania.github.io/OpenCore-Post-Install/gpu-patching/)
+* [NVIDIA 修补](https://dortania.github.io/OpenCore-Post-Install/gpu-patching/)
 
-**FakeIntel**:
+**FakeIntel**：
 
 * `DeviceProperties -> Add -> PciRoot(0x0)/Pci(0x2,0x0) -> device-id`
-  * ie. `66010003` for the HD 4000
+  * 例如：HD 4000 使用 `66010003`
 * `DeviceProperties -> Add -> PciRoot(0x0)/Pci(0x2,0x0) -> vendor-id -> <86800000>`
 
-**FakeAti**:
+**FakeAti**：
 
 * `DeviceProperties -> Add -> PciRoot... -> device-id`
-  * ie: `<B0670000>` for the R9 390X
+  * 例如：R9 390X 使用 `<B0670000>`
 * `DeviceProperties -> Add -> PciRoot... -> ATY,DeviceID`
-  * ie: `<B067>` for the R9 390X
+  * 例如：R9 390X 使用 `<B067>`
 * `DeviceProperties -> Add -> PciRoot... -> @0,compatible`
-  * ie. `ATY,Elodea` for HD 6970M
+  * 例如：HD 6970M 使用 `ATY,Elodea`
 * `DeviceProperties -> Add -> PciRoot... -> vendor-id-> <02100000>`
 * `DeviceProperties -> Add -> PciRoot... -> ATY,VendorID -> <0210>`
 
-**Note**: See here on making an SSDT for GPU Spoofing, DeviceProperties injection via OpenCore seems to fail sometimes when trying to spoof a GPU: [Renaming GPUs](https://dortania.github.io/Getting-Started-With-ACPI/Universal/spoof.html)
-For others like InjectAti, see the [Sample.dsl](https://github.com/acidanthera/WhateverGreen/blob/master/Manual/Sample.dsl) in the WhateverGreen docs
+**注意**：关于如何制作 GPU 伪装的 SSDT，请看这里——在尝试伪造 GPU 时，通过 OpenCore 的 DeviceProperties 注入有时会失败：[重命名 GPU](https://dortania.github.io/Getting-Started-With-ACPI/Universal/spoof.html)
+其他类似 InjectAti 的情况，请参见 WhateverGreen 文档中的 [Sample.dsl](https://github.com/acidanthera/WhateverGreen/blob/master/Manual/Sample.dsl)
 
-**Custom EDID**
+**自定义 EDID（Custom EDID）**
 
-* [WhateverGreen's EDID docs](https://github.com/acidanthera/WhateverGreen/blob/master/Manual/FAQ.IntelHD.en.md#edid)
+* [WhateverGreen 的 EDID 文档](https://github.com/acidanthera/WhateverGreen/blob/master/Manual/FAQ.IntelHD.en.md#edid)
 
-**Dual Link**:
+**Dual Link**：
 
 * `DeviceProperties -> Add -> PciRoot... -> AAPL00,DualLink`
   * 1 -> `<01000000>`
@@ -346,86 +346,86 @@ For others like InjectAti, see the [Sample.dsl](https://github.com/acidanthera/W
 
 **NVCAP**
 
-* [NVIDIA Patching](https://dortania.github.io/OpenCore-Post-Install/gpu-patching/)
+* [NVIDIA 修补](https://dortania.github.io/OpenCore-Post-Install/gpu-patching/)
 
-**display-cfg**:
+**display-cfg**：
 
 * `DeviceProperties -> Add -> PciRoot... -> @0,display-cfg`
-* See fassl's post on the matter: [NVIDIA injection](https://www.insanelymac.com/forum/topic/215236-nvidia-injection/)
+* 相关内容见 fassl 的帖子：[NVIDIA 注入](https://www.insanelymac.com/forum/topic/215236-nvidia-injection/)
 
-**LoadVBios**:
+**LoadVBios**：
 
-* See [sample.dsl](https://github.com/acidanthera/WhateverGreen/blob/master/Manual/Sample.dsl) for more info on custom VBIOS injection
+* 关于自定义 VBIOS 注入的更多信息，见 [sample.dsl](https://github.com/acidanthera/WhateverGreen/blob/master/Manual/Sample.dsl)
 
-**PatchVBios**: See LoadVBIOS
+**PatchVBios**：参见 LoadVBIOS
 
-**NVIDIAGeneric**:
+**NVIDIAGeneric**：
 
 * `DeviceProperties -> Add -> PciRoot... -> model | string | Add the GPU name`
 
-**NVIDIASingle**: See [disabling unsupported GPUs](https://dortania.github.io/OpenCore-Post-Install/)
+**NVIDIASingle**：参见[屏蔽不受支持的 GPU](https://dortania.github.io/OpenCore-Post-Install/)
 
-**NVIDIANoEFI**:
+**NVIDIANoEFI**：
 
 * `DeviceProperties -> Add -> PciRoot... -> NVDA,noEFI | Boolean | True`
-* See FredWst' comment for more info: [GT 640 scramble](https://www.insanelymac.com/forum/topic/306156-clover-problems-and-solutions/?do=findComment&comment=2443062)
+* 更多信息见 FredWst 的评论：[GT 640 花屏](https://www.insanelymac.com/forum/topic/306156-clover-problems-and-solutions/?do=findComment&comment=2443062)
 
-**ig-platform-id**:
+**ig-platform-id**：
 
 * `DeviceProperties -> Add -> PciRoot(0x0)/Pci(0x2,0x0) -> APPL,ig-platform-id`
 
-**BootDisplay**:
+**BootDisplay**：
 
 * `DeviceProperties -> Add -> PciRoot... ->  @0,AAPL,boot-display`
 
-**RadeonDeInit**:
+**RadeonDeInit**：
 
-In most cases it is advisable to use WhateverGreen, which handles this automatically. This SSDT is not needed if WhateverGreen is used.
+大多数情况下建议使用 WhateverGreen，它会自动处理这一点。如果使用了 WhateverGreen，就不再需要这个 SSDT。
 
 * [Radeon-DeInit-SSDT](https://github.com/dortania/OpenCore-Install-Guide/blob/master/extra-files/Radeon-DeInit-SSDT.dsl)
-  * Do note that this is meant for GFX0, adjust for your system
+  * 请注意这是针对 GFX0 的，请根据你的系统进行调整
 
-# Kernel and Kext Patches
+# 内核与 Kext 补丁（Kernel and Kext Patches）
 
-**KernelPm**:
+**KernelPm**：
 
 * `Kernel -> Quirks -> AppleXcpmCfgLock -> YES`
-* Note that Clover will auto-apply this patch without setting it if the MSR E2 was locked, so you may actually need AppleXcpmCfgLock even if Clover didn't
+* 注意，如果 MSR E2 被锁定，Clover 即使不设置也会自动应用该补丁，所以即使 Clover 没有设置，你可能实际上仍需要 AppleXcpmCfgLock
 
-**AppleIntelCPUPM**:
+**AppleIntelCPUPM**：
 
 * `Kernel -> Quirks -> AppleCpuPmCfgLock -> YES`
 
-**DellSMBIOSPatch**:
+**DellSMBIOSPatch**：
 
-An odd quirk for Dell systems running APTIO V
+这是面向运行 APTIO V 的戴尔系统的一个特殊 quirk
 
 * `Kernel -> Quirks -> CustomSMBIOSGuid -> YES`
 * `PlatformInfo -> UpdateSMBIOSMode -> Custom`
 
-**KextsToPatch**:
+**KextsToPatch**：
 
 * `Kernel -> Patch`
-* See [Common Kernel and Kext patch conversions](../clover-conversion/clover-patch.md) for common patch conversions
+* 常见补丁的转换请参见[常见的内核与 Kext 补丁转换](../clover-conversion/clover-patch.md)
 
-**KernelToPatch**:
+**KernelToPatch**：
 
 * `Kernel -> Patch`
-* See [Common Kernel and Kext patch conversions](../clover-conversion/clover-patch.md) for common patch conversions
+* 常见补丁的转换请参见[常见的内核与 Kext 补丁转换](../clover-conversion/clover-patch.md)
 
-**ForceKextsToLoad**:
+**ForceKextsToLoad**：
 
 * `Kernel -> Force`
 
-**Kernel LAPIC**:
+**Kernel LAPIC**：
 
 * `Kernel -> Quirks -> LapicKernelPanic -> YES`
 
-**KernelXCPM**:
+**KernelXCPM**：
 
 * `Kernel -> Quirks -> AppleXcpmExtraMsrs -> YES`
 
-For an extensive list of patches, please compare [OpenCore's `CommonPatches.c`](https://github.com/acidanthera/OpenCorePkg/blob/master/Library/OcAppleKernelLib/CommonPatches.c) with [Clover's kernel_patcher.c](https://github.com/CloverHackyColor/CloverBootloader/blob/master/rEFIt_UEFI/Platform/kernel_patcher.cpp). Some patches are not transferred over so if you're having issues this is the section to check, example is converting the [`KernelIvyBridgeXCPM()`](https://github.com/CloverHackyColor/CloverBootloader/tree/1a02f530db91fdfa6880295b6a8b3f096c29e7cc/rEFIt_UEFI/Platform/kernel_patcher.cpp#L1617-L1719) to OpenCore:
+如需详尽的补丁列表，请对照 [OpenCore 的 `CommonPatches.c`](https://github.com/acidanthera/OpenCorePkg/blob/master/Library/OcAppleKernelLib/CommonPatches.c) 与 [Clover 的 kernel_patcher.c](https://github.com/CloverHackyColor/CloverBootloader/blob/master/rEFIt_UEFI/Platform/kernel_patcher.cpp)。有些补丁并没有被移植过来，如果你遇到问题，这里就是需要检查的部分。例如把 Clover 的 [`KernelIvyBridgeXCPM()`](https://github.com/CloverHackyColor/CloverBootloader/tree/1a02f530db91fdfa6880295b6a8b3f096c29e7cc/rEFIt_UEFI/Platform/kernel_patcher.cpp#L1617-L1719) 转换到 OpenCore：
 
 ```
 Base: _xcpm_bootstrap
@@ -443,63 +443,63 @@ ReplaceMask: 0000FF0000
 Skip: 0
 ```
 
-[Source](https://github.com/khronokernel/OpenCore-Vanilla-Desktop-Guide/issues/32)
+[来源](https://github.com/khronokernel/OpenCore-Vanilla-Desktop-Guide/issues/32)
 
-For Low end Haswell+ like Celerons, please see here for recommended patches: [Bugtracker Issues 365](https://github.com/acidanthera/bugtracker/issues/365)
+对于 Celeron 之类的低端 Haswell 及更新平台 CPU，推荐补丁请参见这里：[Bugtracker Issues 365](https://github.com/acidanthera/bugtracker/issues/365)
 
-**USB Port Limit Patches**:
+**USB 端口数量限制补丁（USB Port Limit Patches）**：
 
 * `Kernel -> Quirks -> XhciPortLimit -> YES`
 
-**External Icons Patch**:
+**外置磁盘图标补丁（External Icons Patch）**：
 
 * `Kernel -> Quirks -> ExternalDiskIcons -> YES`
-* Used for when you internal disk are seen as external on macOS
+* 用于内部磁盘在 macOS 中被识别为外置磁盘的情况
 
 **AppleRTC**
 
-Issue with AppleRTC, quite a simple fix:
+AppleRTC 的问题，修复起来相当简单：
 
 * config.plist -> Kernel -> Quirks -> DisableRtcChecksum -> true
 
-For some versions of MacOS (e.g. Catalina), boot.efi may write to the RTC. To prevent this, the below needs to be added as well:
+在某些版本的 macOS（例如 Catalina）中，boot.efi 可能会写入 RTC。为了防止这种情况，还需要添加以下内容：
 
 * config.plist -> NVRAM -> Add -> 4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102:rtc-blacklist  = `<58 59>`
 
-**Note**: If you still have issues, you'll need to use [RTCMemoryFixup](https://github.com/acidanthera/RTCMemoryFixup/releases) and exclude ranges. See [here for more info](https://github.com/acidanthera/bugtracker/issues/788#issuecomment-604608329), and [here](https://dortania.github.io/OpenCore-Post-Install/misc/rtc.html) for a guide.
+**注意**：如果你仍然有问题，就需要使用 [RTCMemoryFixup](https://github.com/acidanthera/RTCMemoryFixup/releases) 并排除相应范围。更多信息见[这里](https://github.com/acidanthera/bugtracker/issues/788#issuecomment-604608329)，完整指南见[这里](https://dortania.github.io/OpenCore-Post-Install/misc/rtc.html)。
 
-**FakeCPUID**:
+**FakeCPUID**：
 
-* `Kernel -> Emulate`:
+* `Kernel -> Emulate`：
   * `Cpuid1Mask`: `<Clover_FCPUID_Extended_to_4_bytes_Swapped_Bytes> | 00 00 00 00 | 00 00 00 00 | 00 00 00 00`
-    * ex(`0x0306A9`): `A9060300 00000000 00000000 00000000`
-  * `Cpuid1Data`(Swap `00` for `FF` if needing to swap with a longer value)
-    * ex: `FFFFFFFF 00000000 00000000 00000000`
+    * 例如（`0x0306A9`）：`A9060300 00000000 00000000 00000000`
+  * `Cpuid1Data`（如果需要与更长的值交换，请把 `00` 换成 `FF`）
+    * 例如：`FFFFFFFF 00000000 00000000 00000000`
 
-Note: Finding CPUID's for Intel can be a bit harder than looking at Intel ARK, easiest way to find it is via Microsoft's [Intel microcode update notes](https://support.microsoft.com/en-ca/help/4093836/summary-of-intel-microcode-updates)
+注意：查找 Intel 的 CPUID 可能比直接看 Intel ARK 稍微麻烦一些，最简单的方法是通过微软的 [Intel 微码更新说明](https://support.microsoft.com/en-ca/help/4093836/summary-of-intel-microcode-updates)
 
-# Rt Variables
+# Rt 变量（Rt Variables）
 
-**ROM**:
+**ROM**：
 
-* No direct translation for `UseMacAddr0` as you need to provide your hardware ROM, can be found in `System Preferences -> Network -> Advanced -> Hardware`
-* Also verify your En0 is still built-in when running OpenCore, this can break iMessage and iCloud when there's no `built-in` property.
+* `UseMacAddr0` 没有直接对应的项，因为你需要提供硬件的 ROM，可在 `System Preferences -> Network -> Advanced -> Hardware`（系统偏好设置 -> 网络 -> 高级 -> 硬件）中查看
+* 同时请确认在运行 OpenCore 时你的 En0 仍然是内置（built-in）的；如果没有 `built-in` 属性，iMessage 和 iCloud 可能会失效。
 
-**MLB**:
+**MLB**：
 
 * `PlatformInfo -> Generic -> MLB`
 
-**BooterConfig**:
+**BooterConfig**：
 
 * `UEFI -> Quirks -> UIScale | Integer |`
-  * `1` —> 1x scaling, corresponds to normal displays.
-  * `2` —> 2x scaling, corresponds to HiDPI displays.
-  * `-1` —> leaves the current variable unchanged.
-  * `0` —> automatically chooses scaling based on the current resolution.
+  * `1` —> 1 倍缩放，对应普通显示器。
+  * `2` —> 2 倍缩放，对应 HiDPI 显示器。
+  * `-1` —> 保持当前变量不变。
+  * `0` —> 根据当前分辨率自动选择缩放比例。
 
-**CsrActiveConfig**:
+**CsrActiveConfig**：
 
-* `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> csr-active-config`:
+* `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> csr-active-config`：
 
   * 0x0: `00000000`
   * 0x3: `03000000`
@@ -508,85 +508,85 @@ Note: Finding CPUID's for Intel can be a bit harder than looking at Intel ARK, e
 
 # SMBIOS
 
-**Product Name**:
+**机型名称（Product Name）**：
 
 * `PlatformInfo -> Generic -> SystemProductName`
 
-**Serial Number**:
+**序列号（Serial Number）**：
 
 * `PlatformInfo -> Generic -> SystemSerialNumber`
 
-**Board Serial Number**:
+**主板序列号（Board Serial Number）**：
 
 * `PlatformInfo -> Generic -> MLB`
 
-**SmUUID**:
+**SmUUID**：
 
 * `PlatformInfo -> Generic -> SystemUUID`
 
-**Memory**:
+**内存（Memory）**：
 
 * `PlatformInfo -> CustomMemory -> True`
 * `PlatformInfo -> Memory`
-  * See [Configuration.pdf](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.pdf) for more info
+  * 更多信息见 [Configuration.pdf](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.pdf)
 
-**Slots AAPL Injection**:
+**Slots AAPL 注入（Slots AAPL Injection）**：
 
 * `DeviceProperties -> Add -> PciRoot... -> APPL,slot-name | string | Add slot`
 
-# System Parameters
+# 系统参数（System Parameters）
 
-**CustomUUID**:
+**CustomUUID**：
 
-* Heavily deprecated and not recommended even on Clover, no equivalent on OpenCore
-* More info on why: [Hardware UUID injection for OpenCore #711](https://github.com/acidanthera/bugtracker/issues/711)
+* 已被严重废弃，即使在 Clover 上也不推荐，OpenCore 中没有对应项
+* 原因详见：[OpenCore 的硬件 UUID 注入 #711](https://github.com/acidanthera/bugtracker/issues/711)
 
-**InjectSystemID**:
+**InjectSystemID**：
 
-* Also legacy as it's used for replicating Chameleon user's UUIDs
+* 同样是遗留项，它用于复制 Chameleon 用户的 UUID
 
-**BacklightLevel**:
+**BacklightLevel**：
 
-* Property set in NVRAM
+* 在 NVRAM 中设置的属性
 * `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> backlight-level | Data | <Insert value>`
   * 0x0101 -> `<0101>`
 
-**InjectKexts**:
+**InjectKexts**：
 
-* No equivalent but you really have no excuse to keep FakeSMC inside macOS
+* 没有对应项，但你实在没有理由继续把 FakeSMC 留在 macOS 系统里
 
-**NoCaches**:
+**NoCaches**：
 
-* This only works up to 10.7 on Clover, and OpenCore requires an OS that supports a prelinked(10.7) so there can't be an equivalent
+* 在 Clover 上这也只支持到 10.7，而 OpenCore 要求操作系统支持 prelinked（10.7），因此不可能有对应项
 
-**ExposeSysVariables**:
+**ExposeSysVariables**：
 
-* Just add your SMBIOS properties under `PlatformInfo`
-* Confusing quirk tbh, it's not even mentioned in more recent versions of the Clover docs on AppleLife
+* 只需把你的 SMBIOS 属性填在 `PlatformInfo` 下即可
+* 说实话这是个令人困惑的 quirk，AppleLife 上较新版本的 Clover 文档里甚至都没提到它
 
-**NVIDIAWeb**:
+**NVIDIAWeb**：
 
-* What this does is apply ```sudo nvram nvda_drv=1``` on every boot. To get a similar effect you can find it under the following path:
+* 它的作用是在每次启动时执行 ```sudo nvram nvda_drv=1```。要获得类似效果，可以在以下路径设置：
 * `NVRAM -> Add -> 7C436110-AB2A-4BBB-A880-FE41995C9F82 -> nvda_drv: <31>`
 
-# Status
+# 状态（Status）
 
-**Section finished 100%**:
+**本节已完成 100%**：
 
-* Boot Graphics
-* Disable Drivers
+* 启动界面（Boot Graphics）
+* 禁用驱动（Disable Drivers）
 * KernelAndKextPatches
 * RTVariables
 * SMBIOS
 * SystemParameters
 
-**Section mostly finished**:
+**本节基本完成**：
 
 * Acpi
 * Boot
 * CPU
 * Device
 
-**Section missing**:
+**本节缺失**：
 
 * GUI

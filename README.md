@@ -1,26 +1,26 @@
 ---
 home: true
 heroImage: /dortania-logo-clear.png
-heroText: Dortania's OpenCore Install Guide
-actionText: Getting Started→
+heroText: Dortania 的 OpenCore 安装指南
+actionText: 开始入门→
 actionLink: prerequisites.md
 
 meta:
 - name: description
-  content: Current supported version 1.0.6
+  content: 当前支持的版本 1.0.6
 ---
 
-# What is OpenCore and who is this guide for
+# 什么是 OpenCore，本指南适合谁
 
-OpenCore is what we refer to as a "boot loader" – it is a complex piece of software that we use to prepare our systems for macOS – specifically by injecting new data for macOS such as SMBIOS, ACPI tables and kexts. How this tool differs from others like Clover is that it has been designed with security and quality in mind, allowing us to use many security features found on real Macs, such as [System Integrity Protection](https://support.apple.com/en-ca/HT204899) and [FileVault](https://support.apple.com/en-ca/HT204837). A more in-depth look can be found here: [Why OpenCore over Clover and others](why-oc.md)
+OpenCore 就是我们所说的“引导加载程序（boot loader）”——它是一段复杂的软件，我们用它来为 macOS 准备系统，具体来说就是向 macOS 注入新的数据，例如 SMBIOS、ACPI 表和 kext。这个工具与 Clover 等工具的不同之处在于，它在设计时就考虑到了安全性和质量，使我们能够使用真 Mac 上才有的许多安全特性，例如[系统完整性保护](https://support.apple.com/en-ca/HT204899)和 [FileVault](https://support.apple.com/en-ca/HT204837)。更深入的介绍可以在这里找到：[为什么选择 OpenCore 而不是 Clover 等工具](why-oc.md)
 
-This guide specifically focuses on two main things:
+本指南主要聚焦于两件事：
 
-* Installing macOS on an X86-based PC
-* Teaching you what makes your Hack work
+* 在基于 X86 的 PC 上安装 macOS
+* 讲解你的黑苹果为何能正常工作的原理
 
-Because of this, you will be expected to read, learn and even use Google. This is not a simple one-click install setup.
+正因如此，你需要具备阅读、学习和自行搜索（哪怕是求助 Google）的能力。这可不是简单的一键安装。
 
-Please remember that OpenCore is still new and currently in beta. While quite stable, and arguably much more stable than Clover in pretty much every way, it is still being frequently updated, so chunks of configuration change quite often (i.e. new quirks replacing old ones).
+请记住，OpenCore 仍然较新，目前仍处于 beta 阶段。虽然它相当稳定——可以说在几乎所有方面都比 Clover 稳定得多——但它仍在被频繁更新，因此配置内容也经常变动（例如新的 quirk 取代旧的 quirk）。
 
-Lastly, those having issues can visit both the [r/Hackintosh subreddit](https://www.reddit.com/r/hackintosh/) and [r/Hackintosh Discord](https://discord.gg/u8V7N5C) for more help.
+最后，遇到问题的用户可以访问 [r/Hackintosh subreddit](https://www.reddit.com/r/hackintosh/) 和 [r/Hackintosh Discord](https://discord.gg/u8V7N5C) 获取更多帮助。

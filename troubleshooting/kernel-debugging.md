@@ -1,226 +1,236 @@
-# System Debugging: In-depth
+# 系统调试：深入
 
-This section will go a bit deeper into the troubleshooting rabbit hole, specifically focusing on more low level debugging with proper debug output and optional serial setup.
+本节将带你更深入地了解故障排查，重点介绍更底层的调试方法，包括正确的调试输出以及可选的串口设置。
 
-**Note**: 99% of users do not need this level of debugging, this is only for the hardcore or extreme edge-cases.
+**注意**：99% 的用户不需要这种级别的调试，这仅适用于硬核玩家或极端的边缘情况。
 
 [[toc]]
 
-## EFI Setup
+<a id="efi-setup"></a>
 
-For most part, there's fairly minimal changes required. Main things we recommend are DEBUG version of **OpenCore** and all your **kexts**. This can help ensure you get all the necessary data, see here for more details on OpenCore debugging: [OpenCore debugging](./debug.md)
+## EFI 设置
 
-Besides just using DEBUG variants of OpenCore and kexts, these tools can also help out greatly:
+大部分情况下，需要做的改动相当少。我们主要建议使用 **OpenCore** 的 DEBUG 版本以及所有 **kext** 的 DEBUG 版本。这有助于确保你获得所有必要的数据，有关 OpenCore 调试的更多详情请见这里：[OpenCore 调试](./debug.md)
+
+除了使用 OpenCore 和 kext 的 DEBUG 版本之外，以下工具也能提供很大帮助：
 
 * [DebugEnhancer.kext](https://github.com/acidanthera/DebugEnhancer/releases)
-  * Helps greatly with kernel debugging while also patching [kern.msgbuf to 10485760](https://github.com/acidanthera/DebugEnhancer/blob/4495911971011a1a7a0ffe8605d6ca4b341f67d9/DebugEnhancer/kern_dbgenhancer.cpp#L131) and allowing a much larger kernel-log.
-  * Note this kext cannot start with kernel initialization, so early logs are not patched until the kext is loaded right before PCI Configuration Stage
+  * 对内核调试帮助极大，同时还会把 [kern.msgbuf 修补为 10485760](https://github.com/acidanthera/DebugEnhancer/blob/4495911971011a1a7a0ffe8605d6ca4b341f67d9/DebugEnhancer/kern_dbgenhancer.cpp#L131)，从而允许大得多的内核日志。
+  * 注意：此 kext 无法随内核初始化一起启动，因此早期日志在 kext 于 PCI 配置阶段之前加载完成之前不会被修补
   
 * [SSDT-DBG](https://gist.github.com/al3xtjames/39ebea4d615c8aed829109a9ea2cd0b5)
-  * Enables debug statements from your ACPI tables, helping for in-OS ACPI event debugging
-  * Note you will need to [compile the SSDT](https://dortania.github.io/Getting-Started-With-ACPI/Manual/compile.html)
+  * 启用来自 ACPI 表的调试语句，有助于在系统内调试 ACPI 事件
+  * 注意：你需要先[编译 SSDT](https://dortania.github.io/Getting-Started-With-ACPI/Manual/compile.html)
   
-## Config.plist Setup
+<a id="config-plist-setup"></a>
 
-For serial setup, OpenCore actually makes this quite straight forward.
+## Config.plist 设置
 
-### Misc
+对于串口设置，OpenCore 实际上让这件事变得相当简单。
 
-#### Serial
+### 杂项（Misc）
 
-* **Init**: YES
-  * Initializes the serial port from OpenCore
-  * Needed for sending OpenCore logging to the serial port
+#### Serial（串口）
 
-#### Debug
+* **Init**：YES
+  * 由 OpenCore 初始化串口
+  * 将 OpenCore 日志发送到串口所必需
 
-* **Target**: `67`
-  * Enables debug output with OpenCore
-  * `Target` = `75` adds the additional serial output flag(`0x08`) if you [plan to use serial](#serial-setup-optional)
-  * You can calculate your own value here: [OpenCore debugging](./debug.md)
+#### Debug（调试）
+
+* **Target**：`67`
+  * 启用 OpenCore 的调试输出
+  * 如果你[计划使用串口](#serial-setup-optional)，将 `Target` 设为 `75` 可额外加上串口输出标志（`0x08`）
+  * 你可以在此处计算自己的值：[OpenCore 调试](./debug.md)
   
 ### NVRAM
 
 #### boot-args
 
-Here we get to set some variables that will help us with debug output, for us we'll be using the following boot-args:
+这里我们要设置一些有助于调试输出的变量，我们将使用以下 boot-args：
 
 ```
 -v keepsyms=1 debug=0x12a msgbuf=1048576
 ```
 
-Now lets go over what each arg does:
+下面我们逐一说明每个参数的作用：
 
 * **-v**
-  * Enables verbose output
+  * 启用详细输出（啰嗦模式）
 * **keepsyms=1**
-  * Ensures symbols are kept during kernel panics, which are greatly helpful for troubleshooting
+  * 确保在内核崩溃（kernel panic）期间保留符号信息，这对故障排查非常有帮助
 * **debug=0x12a**
-  * Combination of `DB_PRT` (0x2), `DB_KPRT` (0x8), `DB_SLOG` (0x20), and `DB_LOG_PI_SCRN` (0x100)
-  * A full list of values for the latest version of XNU can be found here: [debug.h](https://github.com/apple-oss-distributions/xnu/blob/master/osfmk/kern/debug.h)
+  * 是 `DB_PRT`（0x2）、`DB_KPRT`（0x8）、`DB_SLOG`（0x20）和 `DB_LOG_PI_SCRN`（0x100）的组合
+  * 最新版 XNU 的完整取值列表可在此处找到：[debug.h](https://github.com/apple-oss-distributions/xnu/blob/master/osfmk/kern/debug.h)
 * **msgbuf=1048576**
-  * Sets the kernel's message buffer size, this helps with getting proper logs during boot
-  * 1048576 is 1MB(/1024^2), can be larger if required
-  * Note not required with DebugEnhancer.kext, however for early kernel logs it's still required
+  * 设置内核的消息缓冲区大小，有助于在启动期间获取完整的日志
+  * 1048576 即 1MB（/1024^2），如有需要可以设得更大
+  * 注意：使用 DebugEnhancer.kext 时不需要此项，但对于早期内核日志仍然需要
 
-**Other helpful boot-args**:
+**其他有用的 boot-args**：
 
-Depending on what you're debugging, you may also find these boot-args extremely helpful:
+根据你正在调试的内容，以下 boot-args 也可能非常有用：
 
 * **-liludbgall**
-  * Enables debugging on Lilu and any other plugins, though note that this requires DEBUG versions of the kexts
+  * 在 Lilu 及其所有插件上启用调试，不过注意这需要 kext 的 DEBUG 版本
 * **io=0xff**
-  * Enables IOKit debugging, with greater output. Be aware that the logging-amount of this parameter will be huge and will slow down the system. Especially while booting.
+  * 启用 IOKit 调试，输出更丰富。请注意该参数的日志量会非常庞大，并会拖慢系统，尤其是在启动时。
 * **igdebug=0xff**
-  * Enables iGPU related debugging, helpful when working with iGPU systems
+  * 启用与 iGPU 相关的调试，对使用 iGPU 的系统很有帮助
 * **serial=5**
-  * Redirects output to serial if you [plan to use serial](#serial-setup-optional)
-  * Recommended for early kernel output before PCI Configuration
+  * 如果你[计划使用串口](#serial-setup-optional)，将输出重定向到串口
+  * 推荐用于 PCI 配置之前的早期内核输出
 * **acpi_layer=0x8**
-  * Enables `ACPI_TABLES` debug, see [acoutput.h](https://github.com/acpica/acpica/blob/master/source/include/acoutput.h) for more information
-  * `0xFFFFFFFF` alternatively enables all layers
+  * 启用 `ACPI_TABLES` 调试，更多信息请参阅 [acoutput.h](https://github.com/acpica/acpica/blob/master/source/include/acoutput.h)
+  * 也可以使用 `0xFFFFFFFF` 启用所有层级
 * **acpi_level=0x2**
-  * Sets `ACPI_LV_DEBUG_OBJECT` debug, see [acoutput.h](https://github.com/acpica/acpica/blob/master/source/include/acoutput.h) for more information
-  * `0xFFFF5F` alternatively implies `ACPI_ALL_COMPONENTS`
+  * 设置为 `ACPI_LV_DEBUG_OBJECT` 调试，更多信息请参阅 [acoutput.h](https://github.com/acpica/acpica/blob/master/source/include/acoutput.h)
+  * 也可以使用 `0xFFFF5F`，表示 `ACPI_ALL_COMPONENTS`
 
-## Serial Setup(Optional)
+<a id="serial-setup-optional"></a>
 
-* [Hardware Setup](#hardware-setup)
-* [EFI Setup](#efi-setup)
-* [Config.plist Setup](#config-plist-setup)
+## 串口设置（可选）
 
-While optional, serial can be super helpful in grabbing all the important info flooding your PC. It's also the only way to properly log super early kernel panics(such as things right after `[EB|#LOG:EXITBS:START]`)
+* [硬件设置](#hardware-setup)
+* [EFI 设置](#efi-setup)
+* [Config.plist 设置](#config-plist-setup)
 
-For this setup, you'll need a few things:
+虽然串口是可选的，但它在捕获刷屏而过的大量重要信息方面非常有帮助。它也是正确记录极早期内核崩溃（例如紧跟在 `[EB|#LOG:EXITBS:START]` 之后出现的问题）的唯一方式
 
-* A serial header/port on the test machine
-* A serial-to-serial or serial-to-USB cable
-* A second machine to receive the serial logging(with either Serial or USB)
-* Software to monitor the serial output
-  * For this guide, we'll use [CoolTerm](https://freeware.the-meiers.org) as it supports macOS, Linux, Windows and even Raspberry Pi's
-  * `screen` and other methods are also supported
+进行此设置，你需要以下物品：
 
-### Hardware Setup
+* 测试机上的串口针脚/串口
+* 串口转串口或串口转 USB 的线缆
+* 用于接收串口日志的第二台机器（通过串口或 USB）
+* 用于监视串口输出的软件
+  * 本指南将使用 [CoolTerm](https://freeware.the-meiers.org)，因为它支持 macOS、Linux、Windows，甚至 Raspberry Pi
+  * 也支持 `screen` 等其他方式
 
-For this example, we'll be using an Asus X299-E Strix board which does have a serial header. To verify whether your board comes with one, check the owners or service manual and search for the serial/COM port:
+<a id="hardware-setup"></a>
+
+### 硬件设置
+
+在本次示例中，我们使用的是一块带有串口针脚的 Asus X299-E Strix 主板。要确认你的主板是否带有串口，请查看用户手册或维修手册，并搜索 serial/COM port：
 
 ![](../images/troubleshooting/kernel-debugging-md/serial-header.png)
 
-As you can see, we have a COM port on the bottom of our motherboard and even provides us with a diagram for manually hooking up our serial pins if you're not using a 9/10 Pin Serial Header to DB9 adapter.
+可以看到，主板底部有一个 COM 端口，而且如果你不使用 9/10 针串口转 DB9 转接头，它还提供了手动连接串口针脚的示意图。
 
-Alternatively, some machine come with DB9 Serial ports right on the rear IO such as this Dell Optiplex 780 SFF(note that VGA and Serial are **not** the same connector):
+另外，有些机器在后置 I/O 面板上直接带有 DB9 串口，比如这台 Dell Optiplex 780 SFF（注意 VGA 和串口**不是**同一种接口）：
 
 <img width="508" alt="" src="../images/troubleshooting/kernel-debugging-md/serial-connector.jpg">
 
-For my X299 setup, I'm using a simple [Serial header to DB9](https://www.amazon.ca/gp/product/B001Y1F0HW/ref=ppx_yo_dt_b_asin_title_o00_s00?ie=UTF8&psc=1), then a [DB9 to USB  RS 232 adapter](https://www.amazon.ca/gp/product/B075YGKFC1/ref=ppx_yo_dt_b_asin_title_o00_s01?ie=UTF8&psc=1) which finally terminates at my laptop:
+我的 X299 平台使用的是一个简单的[串口针脚转 DB9](https://www.amazon.ca/gp/product/B001Y1F0HW/ref=ppx_yo_dt_b_asin_title_o00_s00?ie=UTF8&psc=1)，再接一个 [DB9 转 USB RS 232 适配器](https://www.amazon.ca/gp/product/B075YGKFC1/ref=ppx_yo_dt_b_asin_title_o00_s01?ie=UTF8&psc=1)，最终连接到我的笔记本电脑：
 
-| Serial header to DB9 | DB9 to USB  RS 232 adapter |
+| 串口针脚转 DB9 | DB9 转 USB RS 232 适配器 |
 | :--- | :--- |
 | ![](../images/troubleshooting/kernel-debugging-md/817DNdBZDkL._AC_SL1500_.jpg) | ![](../images/troubleshooting/kernel-debugging-md/61yHczOwpTL._AC_SL1001_.jpg) |
 
-The OpenCore manual generally recommends CP21202-based UART devices:
+OpenCore 手册一般推荐基于 CP21202 的 UART 设备：
 
-> To obtain the log during boot you can make the use of serial port debugging. Serial port debugging is enabled in Target, e.g. 0xB for onscreen with serial. OpenCore uses 115200 baud rate, 8 data bits, no parity, and 1 stop bit. For macOS your best choice are CP2102-based UART devices. Connect motherboard TX to USB UART RX, and motherboard GND to USB UART GND. Use screen utility to get the output, or download GUI software, such as CoolTerm.
-> Note: On several motherboards (and possibly USB UART dongles) PIN naming may be incorrect. It is very common to have GND swapped with RX, thus you have to connect motherboard “TX” to USB UART GND, and motherboard “GND” to USB UART RX.
+> 要在启动期间获取日志，可以使用串口调试。串口调试通过 Target 启用，例如 0xB 表示在屏幕上输出的同时输出到串口。OpenCore 使用 115200 波特率、8 个数据位、无校验、1 个停止位。对于 macOS，最佳选择是基于 CP2102 的 UART 设备。将主板的 TX 连接到 USB UART 的 RX，将主板的 GND 连接到 USB UART 的 GND。可以使用 screen 工具获取输出，或者下载图形界面软件，例如 CoolTerm。
+> 注意：在某些主板上（也可能包括 USB UART 转换器），引脚命名可能是错误的。GND 与 RX 互换的情况非常常见，因此你可能需要把主板的“TX”连接到 USB UART 的 GND，把主板的“GND”连接到 USB UART 的 RX。
 
-**Important reminder**: Don't forget to also enable the serial port in your BIOS, most motherboards will disable it by default
+**重要提醒**：别忘了在 BIOS 中也启用串口，大多数主板默认会将其禁用
 
-### CoolTerm Setup
+### CoolTerm 设置
 
-Now lets fire up [CoolTerm](https://freeware.the-meiers.org) and set a few options. When you open CoolTerm, you'll likely be greeted with a simple window. Here select the Options entry:
+现在启动 [CoolTerm](https://freeware.the-meiers.org) 并设置几个选项。打开 CoolTerm 后，你大概会看到一个简单的窗口。在这里选择 Options 项：
 
 ![](../images/troubleshooting/kernel-debugging-md/coolterm-first-start.png)
 ![](../images/troubleshooting/kernel-debugging-md/coolterm-settings.png)
 
-Here we're given quite a few options, but the mains ones we care about are:
+这里有相当多的选项，但我们最关心的是：
 
-* Port: Ensure this matches with your serial controller.
+* Port：确保与你的串口控制器一致。
 * Baudrate = 115200
 * Data Bits = 8
 * Parity = none
 * Stop Bit = 1
 
-Next save these settings, and select the Connect entry. This will provide you a live log from serial:
+接下来保存这些设置，然后选择 Connect 项。这样你就会得到来自串口的实时日志：
 
 ![CoolTerm Connect](../images/troubleshooting/kernel-debugging-md/coolterm-connect.png)
 
-To record, simply head to `Connections -> Capture to Text/Binary File -> Start...(Cmd+R)`:
+要录制日志，只需进入 `Connections -> Capture to Text/Binary File -> Start...(Cmd+R)`：
 
 ![](../images/troubleshooting/kernel-debugging-md/coolterm-record.png)
 
-## Kernel Debug Kits (Optional)
+## Kernel Debug Kits（可选）
 
-* [KDK on an Installed OS](#kdk-on-an-installed-os)
-* [Uninstalling the KDK](#uninstalling-the-kdk)
+* [在已安装的系统上安装 KDK](#kdk-on-an-installed-os)
+* [卸载 KDK](#uninstalling-the-kdk)
 
-Kernel Debug Kits(KDKs) are a great way to get even more logging information from the kernel and core kexts, KDKs specifically are debug versions of macOS's core foundation provided from Apple themselves. They include both more logging as well as ASSERTs allowing you to more directly see issues with your setup. Note however we will not be discussing bridged debugging or `lldb` usage.
+Kernel Debug Kit（KDK）是获取内核和核心 kext 更多日志信息的好方法，KDK 具体来说就是 Apple 自己提供的 macOS 核心基础的调试版本。它们不仅包含更多日志，还包含 ASSERT（断言），让你能更直接地看到配置中的问题。不过请注意，我们不会讨论桥接调试或 `lldb` 的使用。
 
-<span style="color:red"> CAUTION: </span> Installing KDKs on work machines can lead to issues with OS updates as well as bricked installs. Please debug on dedicated macOS installs to avoid data loss
+<span style="color:red"> 警告： </span> 在工作机器上安装 KDK 可能导致系统更新出现问题，甚至使安装变砖。请务必在专用的 macOS 安装上进行调试，以免丢失数据
 
-To start, we'll first need a minimum of a [free developer account](https://developer.apple.com/support/compare-memberships/) from Apple. Once you've signed up for a minimum of a free tier, you can now access KDKs from the [More Downloads page](https://developer.apple.com/download/more/):
+首先，我们至少需要一个 Apple 的[免费开发者账户](https://developer.apple.com/support/compare-memberships/)。注册了最低的免费层级后，你就可以从[更多下载页面](https://developer.apple.com/download/more/)获取 KDK：
 
-* Note: Free tiers will be limited to release KDKs, only beta KDKs are provided for [paid developer accounts](https://developer.apple.com/support/compare-memberships/)
-* Note 2: Apple hosts KDKs as far back as OS X 10.5, Leopard so don't worry about your OS not being supported
+* 注意：免费层级只能获取正式版（release）KDK，只有[付费开发者账户](https://developer.apple.com/support/compare-memberships/)才提供测试版（beta）KDK
+* 注意 2：Apple 托管的 KDK 最早可追溯到 OS X 10.5 Leopard，所以不必担心你的系统不受支持
 
 ![](../images/troubleshooting/kernel-debugging-md/more-downloads.png)
 
-To determine which KDK build you need with beta builds, run the following in terminal:
+要确定测试版系统需要哪个 KDK 构建版本，请在终端中运行以下命令：
 
 ```sh
 sw_vers | grep BuildVersion
 ```
 
-For this, I will be downloading Kernel Debug Kit 11.3 build 20E5186d. Once downloaded, mount the disk image and you'll find the KDK installer. By default, the KDK will only install itself for "Performing Two-Machine Debugging" and will provide zero extra benefit on the host machine for kernel debugging by default.
+在本例中，我将下载 Kernel Debug Kit 11.3 build 20E5186d。下载完成后，挂载磁盘映像，你会找到 KDK 安装包。默认情况下，KDK 只会以 “Performing Two-Machine Debugging”（执行双机调试）的方式安装，默认情况下对主机本身的内核调试没有任何额外帮助。
 
-### KDK on an Installed OS
+<a id="kdk-on-an-installed-os"></a>
 
-To enable debugging on the host machine, you'll need to do the following:
+### 在已安装的系统上安装 KDK
 
-1. Run the KDK Install pkg
-2. Disable SIP(OS X 10.11+)
-3. Mount root partition as writable(macOS 10.15+)
-4. Install debug kernel and kexts
-5. Update boot-args
-6. Reboot and check your work
+要在主机上启用调试，你需要执行以下操作：
 
-#### 1. Run the KDK Install pkg
+1. 运行 KDK 安装包
+2. 禁用 SIP（OS X 10.11+）
+3. 将根分区挂载为可写（macOS 10.15+）
+4. 安装调试版内核与 kext
+5. 更新 boot-args
+6. 重启并检查结果
 
-Simply run the pkg as normal:
+#### 1. 运行 KDK 安装包
+
+像平常一样运行该 pkg 即可：
 
 ![](../images/troubleshooting/kernel-debugging-md/kdk-install.png)
 
-Once installed, you'll find the KDK components such as the debug kernel located at `/Library/Developer/KDKs`:
+安装完成后，你会在 `/Library/Developer/KDKs` 下找到 KDK 的组件（例如调试版内核）：
 
 ![](../images/troubleshooting/kernel-debugging-md/kdk-installed.png)
 
-#### 2. Disabling SIP
+#### 2. 禁用 SIP
 
-* Applicable for OS X 10.11, El Capitan and newer
+* 适用于 OS X 10.11 El Capitan 及更高版本
 
-To disable SIP, users have 2 choices:
+要禁用 SIP，用户有两种选择：
 
-* Disable via Recovery
+* 通过恢复模式禁用
 
-* [Disable via config.plist](./extended/post-issues.md#disabling-sip)
+* [通过 config.plist 禁用](./extended/post-issues.md#disabling-sip)
 
-Generally we highly recommend recovery to easily revert with NVRAM reset, however some users may require SIP to be disabled through NVRAM wipes as well.
+一般来说，我们强烈推荐使用恢复模式，这样可以方便地通过重置 NVRAM 恢复；不过有些用户也需要在清除 NVRAM 后 SIP 仍保持禁用。
 
-For the former, simply reboot into macOS Recovery, open terminal and run the following:
+对于前者，只需重启进入 macOS Recovery，打开终端并运行以下命令：
 
 ```sh
 csrutil disable
 csrutil authenticated-root disable # Big Sur+
 ```
 
-Reboot, and SIP will have been adjusted accordingly. You can run `csrutil status` in terminal to verify it worked.
+重启后，SIP 就会相应调整。你可以在终端中运行 `csrutil status` 来验证是否生效。
 
-* <span style="color:red"> CAUTION: </span> For users relying on [OpenCore's ApECID feature](https://dortania.github.io/OpenCore-Post-Install/universal/security/applesecureboot.html#apecid), please be aware this **must** be disabled to use the KDK.
+* <span style="color:red"> 警告： </span> 如果你依赖 [OpenCore 的 ApECID 功能](https://dortania.github.io/OpenCore-Post-Install/universal/security/applesecureboot.html#apecid)，请注意必须将其**禁用**才能使用 KDK。
 
-#### 3. Mount root partition as writable
+#### 3. 将根分区挂载为可写
 
-* Applicable for macOS 10.15, Catalina and newer
+* 适用于 macOS 10.15 Catalina 及更高版本
 
-Mounting the root volume as writable is easy, however the process is a bit long:
+将根卷挂载为可写很简单，不过过程有点长：
 
 ```bash
 # Big Sur+
@@ -253,9 +263,9 @@ sudo mount -o nobrowse -t apfs  /dev/disk5s5 ~/livemount
 sudo mount -uw /
 ```
 
-#### 4. Install debug kernel and kexts
+#### 4. 安装调试版内核与 kext
 
-Now we install our KDK into the system:
+现在把 KDK 安装到系统中：
 
 ```bash
 # Install KDK to System Volume
@@ -274,42 +284,44 @@ sudo kextcache -invalidate /Volumes/<Target Volume>
 sudo bless --folder ~/livemount/System/Library/CoreServices --bootefi --create-snapshot
 ```
 
-#### 5. Update boot-args
+#### 5. 更新 boot-args
 
-Now that you've finished setting up the KDK and installed it, we now need to tell boot.efi which kernel to use. You have 2 options to choose from:
+现在你已经完成 KDK 的设置并安装好了，接下来需要告诉 boot.efi 使用哪个内核。你有 2 个选项可选：
 
-* `kcsuffix=debug` (removed with Big Sur)
+* `kcsuffix=debug`（在 Big Sur 中已移除）
 * `kcsuffix=development`
 * `kcsuffix=kasan`
 
-`development` arg will set the new default debug kernel in Big Sur, while `kasan` is a much more logging intensive kernel that incorporates [AddressSanitizer](https://github.com/google/sanitizers/wiki/AddressSanitizer).
+`development` 参数会在 Big Sur 中设置新的默认调试内核，而 `kasan` 是日志量大得多、集成了 [AddressSanitizer](https://github.com/google/sanitizers/wiki/AddressSanitizer) 的内核。
 
-Once you've decided which kernel is ideal for you, add the kcsuffix arg to your boot-args in your config.plist
+确定好最适合你的内核后，在 config.plist 的 boot-args 中添加 kcsuffix 参数
 
-#### 6. Reboot and check your work
+#### 6. 重启并检查结果
 
-Assuming everything was done correctly, you'll now want to reboot and check that the correct kernel was booted:
+假设一切都做对了，现在重启并检查是否启动了正确的内核：
 
 ```sh
 sysctl kern.osbuildconfig
  kern.osbuildconfig: kasan
 ```
 
-And as we can see, we're successfully booting a KASAN kernel.
+如我们所见，我们已成功引导 KASAN 内核。
 
-### Uninstalling the KDK
+<a id="uninstalling-the-kdk"></a>
 
-Uninstalling the KDK is fairly simple, however can be a bit destructive if not care.
+### 卸载 KDK
 
-1. Mount root partition as writable(macOS 10.15+)
-2. Remove debug kernel and kexts
-3. Re-enable SIP
-4. Clean boot-args
-5. Reboot and check your work
+卸载 KDK 相当简单，但如果不小心，也可能具有一定的破坏性。
 
-Steps:
+1. 将根分区挂载为可写（macOS 10.15+）
+2. 移除调试版内核与 kext
+3. 重新启用 SIP
+4. 清理 boot-args
+5. 重启并检查结果
 
-#### 1. Mount root partition as writable(macOS 10.15+)
+步骤如下：
+
+#### 1. 将根分区挂载为可写（macOS 10.15+）
 
 ```bash
 # Big Sur+
@@ -341,7 +353,7 @@ sudo mount -o nobrowse -t apfs  /dev/disk5s5 ~/livemount
 sudo mount -uw /
 ```
 
-#### 2. Remove debug kernel and kexts
+#### 2. 移除调试版内核与 kext
 
 ```bash
 # Revert to old snapshot (Big Sur+)
@@ -355,29 +367,29 @@ sudo rm /System/Library/PrelinkedKernels/prelinkedkernel.de*
 sudo kextcache -invalidate /
 ```
 
-#### 3. Re-enable SIP
+#### 3. 重新启用 SIP
 
-* Recovery commands(if previously changed via recovery):
+* 恢复模式命令（如果之前是通过恢复模式修改的）：
 
 ```sh
 csrutil enable
 csrutil authenticated-root enable # Big Sur+
 ```
 
-* config.plist changes(if previously changed via config.plist):
-  * [Enabling via config.plist](./extended/post-issues.md#disabling-sip)
+* config.plist 修改（如果之前是通过 config.plist 修改的）：
+  * [通过 config.plist 启用](./extended/post-issues.md#disabling-sip)
   
-#### 4. Clean boot-args
+#### 4. 清理 boot-args
 
-Don't forget to remove `kcsuffix=` in your boot-args
+别忘了移除 boot-args 中的 `kcsuffix=`
 
-#### 5. Reboot and check your work
+#### 5. 重启并检查结果
 
-Assuming everything was done correctly, you'll now want to reboot and check that the correct kernel was booted:
+假设一切都做对了，现在重启并检查是否启动了正确的内核：
 
 ```sh
 sysctl kern.osbuildconfig
  kern.osbuildconfig: release
 ```
 
-And as we can see, we're successfully booting a KASAN kernel.
+如我们所见，我们已成功引导 KASAN 内核。

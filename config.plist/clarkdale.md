@@ -1,33 +1,33 @@
-# Desktop Lynnfield and Clarkdale
+# 台式机 Lynnfield 和 Clarkdale
 
-| Support | Version |
+| 支持 | 版本 |
 | :--- | :--- |
-| Initial macOS Support | OS X 10.6.3, Snow Leopard |
-| Last Supported OS | macOS 12 Monterey |
-| Note 1 | For Ventura information, see [macOS 13 Ventura](../extras/ventura.md#dropped-cpu-support) |
-| Note 2 | Apple does not support desktop Iron Lake iGPUs |
-| Note 3 | Most Lynnfield and Clarkdale boards do not support UEFI |
+| 初始 macOS 支持 | OS X 10.6.3, Snow Leopard |
+| 最后支持的 OS | macOS 12 Monterey |
+| 注意 1 | 有关 Ventura 的信息，请参阅 [macOS 13 Ventura](../extras/ventura.md#dropped-cpu-support) |
+| 注意 2 | Apple 不支持台式机 Iron Lake 核显 |
+| 注意 3 | 大多数 Lynnfield 和 Clarkdale 主板不支持 UEFI |
 
-## Starting Point
+## 起点
 
-So making a config.plist may seem hard, it's not. It just takes some time but this guide will tell you how to configure everything, you won't be left in the cold. This also means if you have issues, review your config settings to make sure they're correct. Main things to note with OpenCore:
+制作 config.plist 看起来可能很难，其实并不难。它只是需要花费一些时间，而本指南会告诉你如何配置每一项，不会让你摸不着头脑。这也意味着，如果你遇到问题，请检查你的配置项，确认它们是否正确。使用 OpenCore 时需要注意的主要事项：
 
-* **All properties must be defined**, there are no default OpenCore will fall back on so **do not delete sections unless told explicitly so**. If the guide doesn't mention the option, leave it at default.
-* **The Sample.plist cannot be used As-Is**, you must configure it to your system
-* **DO NOT USE CONFIGURATORS**, these rarely respect OpenCore's configuration and even some like Mackie's will add Clover properties and corrupt plists!
+* **所有属性都必须定义**，OpenCore 没有可以回退的默认值，因此**除非明确告知，否则不要删除任何小节**。如果指南没有提到某个选项，请保持默认值。
+* **Sample.plist 不能直接拿来用**，你必须根据你的系统进行配置
+* **不要使用配置工具（Configurator）**，它们很少遵守 OpenCore 的配置规范，甚至像 Mackie 的这类工具还会添加 Clover 的属性并损坏 plist！
 
-Now with all that, a quick reminder of the tools we need
+说完这些，再快速提醒一下我们需要的工具
 
 * [ProperTree](https://github.com/corpnewt/ProperTree)
-  * Universal plist editor
+  * 通用 plist 编辑器
 * [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS)
-  * For generating our SMBIOS data
+  * 用于生成我们的 SMBIOS 数据
 * [Sample/config.plist](https://github.com/acidanthera/OpenCorePkg/releases)
-  * See previous section on how to obtain: [config.plist Setup](../config.plist/README.md)
+  * 获取方法见上一节：[config.plist 设置](../config.plist/README.md)
 
 ::: warning
 
-Read this guide more than once before setting up OpenCore and make sure you have it set up correctly. Do note that images will not always be the most up-to-date so please read the text below them, if nothing's mentioned then leave as default.
+在设置 OpenCore 之前请多读几遍本指南，确保你已正确设置。请注意，图片不一定总是最新的，所以请阅读图片下方的文字；如果没有特别说明，则保持默认值。
 
 :::
 
@@ -35,90 +35,90 @@ Read this guide more than once before setting up OpenCore and make sure you have
 
 ![](../images/config/config-legacy/penryn-acpi.png)
 
-### Add
+### 添加（Add）
 
-::: tip Info
+::: tip 信息
 
-This is where you'll add SSDTs for your system, these are very important to **booting macOS** and have many uses like [USB maps](https://dortania.github.io/OpenCore-Post-Install/usb/), [disabling unsupported GPUs](../extras/spoof.md) and such. And with our system, **it's even required to boot**. Guide on making them found here: [**Getting started with ACPI**](https://dortania.github.io/Getting-Started-With-ACPI/)
+这里是你要为系统添加 SSDT 的地方，它们对**引导 macOS** 非常重要，并且有许多用途，比如 [USB 映射](https://dortania.github.io/OpenCore-Post-Install/usb/)、[屏蔽不受支持的 GPU](../extras/spoof.md) 等等。而对于我们的系统，**它甚至是启动所必需的**。制作它们的指南在这里：[**ACPI 入门**](https://dortania.github.io/Getting-Started-With-ACPI/)
 
-For us we'll need a couple of SSDTs to bring back functionality that Clover provided:
+对我们而言，需要几个 SSDT 来恢复 Clover 原本提供的功能：
 
-| Required SSDTs | Description |
+| 所需 SSDT | 说明 |
 | :--- | :--- |
-| **[SSDT-EC](https://dortania.github.io/Getting-Started-With-ACPI/)** | Fixes the embedded controller, see [Getting Started With ACPI Guide](https://dortania.github.io/Getting-Started-With-ACPI/) for more details. |
+| **[SSDT-EC](https://dortania.github.io/Getting-Started-With-ACPI/)** | 修复嵌入式控制器，详情请参阅 [ACPI 入门指南](https://dortania.github.io/Getting-Started-With-ACPI/)。 |
 
-Note that you **should not** add your generated `DSDT.aml` here, it is already in your firmware. So if present, remove the entry for it in your `config.plist` and under EFI/OC/ACPI.
+请注意，你**不应该**把你生成的 `DSDT.aml` 添加到这里，它已经存在于你的固件中。因此如果存在，请从 `config.plist` 以及 EFI/OC/ACPI 中删除它的条目。
 
-For those wanting a deeper dive into dumping your DSDT, how to make these SSDTs, and compiling them, please see the [**Getting started with ACPI**](https://dortania.github.io/Getting-Started-With-ACPI/) **page.** Compiled SSDTs have a **.aml** extension(Assembled) and will go into the `EFI/OC/ACPI` folder and **must** be specified in your config under `ACPI -> Add` as well.
+对于想深入了解如何转储 DSDT、如何制作并编译这些 SSDT 的用户，请参阅 [**ACPI 入门**](https://dortania.github.io/Getting-Started-With-ACPI/) **页面。** 编译后的 SSDT 具有 **.aml** 扩展名（Assembled，已汇编），将被放入 `EFI/OC/ACPI` 文件夹，并且也必须**在 config 中的 `ACPI -> Add` 下指定**。
 
 :::
 
-### Delete
+### 删除（Delete）
 
-This blocks certain ACPI tables from loading, for us we can ignore this.
+此项用于阻止特定的 ACPI 表加载，对我们来说可以忽略。
 
-### Patch
+### 补丁（Patch）
 
-This section allows us to dynamically modify parts of the ACPI (DSDT, SSDT, etc.) via OpenCore. For us, our patches are handled by our SSDTs. This is a much cleaner solution as this will allow us to boot Windows and other OSes with OpenCore
+此小节允许我们通过 OpenCore 动态修改 ACPI（DSDT、SSDT 等）的各个部分。对我们来说，补丁工作由我们的 SSDT 负责。这是一种更干净的方案，因为它能让我们用 OpenCore 引导 Windows 及其他操作系统
 
-### Quirks
+### Quirks（兼容性设置）
 
-Settings relating to ACPI, leave everything here as default as we have no use for these quirks.
+与 ACPI 相关的设置，这里全部保持默认值，因为这些 Quirks 我们不会用到。
 
 ## Booter
 
-| Legacy | UEFI
+| 旧式（Legacy） | UEFI
 | :--- | :--- |
 | ![](../images/config/config-legacy/booter-duetpkg.png) | ![](../images/config/config-universal/aptio-iv-booter-sl.png) |
 
-This section is dedicated to quirks relating to boot.efi patching with OpenRuntime, the replacement for AptioMemoryFix.efi
+此小节专门用于设置与 boot.efi 打补丁相关的 Quirks，补丁由 OpenRuntime（AptioMemoryFix.efi 的替代品）完成。
 
 ### MmioWhitelist
 
-This section is allowing spaces to be passthrough to macOS that are generally ignored, useful when paired with `DevirtualiseMmio`
+此小节用于把通常被忽略的内存区域以直通方式暴露给 macOS，配合 `DevirtualiseMmio` 使用时非常有用。
 
 ### Quirks
 
-::: tip Info
-Settings relating to boot.efi patching and firmware fixes, depending where your board has UEFI, you have 2 options depending what your motherboard supports:
+::: tip 信息
+与 boot.efi 补丁及固件修复相关的设置，取决于你的主板是否支持 UEFI，根据主板支持情况有两种选择：
 
-#### Legacy Settings
+#### 旧式（Legacy）设置
 
-| Quirk | Enabled | Comment |
+| Quirk | 启用 | 说明 |
 | :--- | :--- | :--- |
-| AvoidRuntimeDefrag | No | Big Sur may require this quirk enabled |
+| AvoidRuntimeDefrag | No | Big Sur 可能需要启用此 Quirk |
 | EnableSafeModeSlide | No | |
 | EnableWriteUnprotector | No | |
-| FixupAppleEfiImages | Yes | This is required to boot OS X 10.4 through 10.12 |
+| FixupAppleEfiImages | Yes | 引导 OS X 10.4 到 10.12 需要此项 |
 | ProvideCustomSlide | No | |
-| RebuildAppleMemoryMap | Yes | This is required to boot OS X 10.4 through 10.6 |
+| RebuildAppleMemoryMap | Yes | 引导 OS X 10.4 到 10.6 需要此项 |
 | SetupVirtualMap | No | |
 
-#### UEFI Settings
+#### UEFI 设置
 
-| Quirk | Enabled | Comment |
+| Quirk | 启用 | 说明 |
 | :--- | :--- | :--- |
-| RebuildAppleMemoryMap | Yes | This is required to boot OS X 10.4 through 10.6 |
+| RebuildAppleMemoryMap | Yes | 引导 OS X 10.4 到 10.6 需要此项 |
 
 :::
-::: details More in-depth Info
+::: details 更多深入信息
 
-* **AvoidRuntimeDefrag**: NO
-  * Fixes UEFI runtime services like date, time, NVRAM, power control;
-  * macOS Big Sur however requires the APIC table present, otherwise causing early kernel panics so this quirk is recommended for those users.
-* **EnableSafeModeSlide**: YES
-  * Enables slide variables to be used in safe mode.
-* **EnableWriteUnprotector**: NO
-  * Needed to remove write protection from CR0 register.
-* **FixupAppleEfiImages**: YES
-  * Fixes errors in macOS's boot.efi, needed for machines using DuetPkg
-  * Not needed when booting macOS 10.13+ with SecureBootModel enabled
-* **ProvideCustomSlide**: YES
-  * Used for Slide variable calculation. However the necessity of this quirk is determined by `OCABC: Only N/256 slide values are usable!` message in the debug log. If the message `OCABC: All slides are usable! You can disable ProvideCustomSlide!` is present in your log, you can disable `ProvideCustomSlide`.
-* **RebuildAppleMemoryMap**: YES
-  * Resolves early memory kernel panics on 10.6 and below.
-* **SetupVirtualMap**: YES
-  * Fixes SetVirtualAddresses calls to virtual addresses.
+* **AvoidRuntimeDefrag**：NO
+  * 修复 UEFI 运行时服务，例如日期、时间、NVRAM、电源控制；
+  * 不过 macOS Big Sur 要求存在 APIC 表，否则会导致早期内核崩溃，因此建议 Big Sur 用户启用此 Quirk。
+* **EnableSafeModeSlide**：YES
+  * 允许在安全模式下使用 slide 变量。
+* **EnableWriteUnprotector**：NO
+  * 用于移除 CR0 寄存器的写保护。
+* **FixupAppleEfiImages**：YES
+  * 修复 macOS 的 boot.efi 中的错误，使用 DuetPkg 的机器需要此项
+  * 在启用 SecureBootModel 的情况下引导 macOS 10.13 及以上版本时不需要
+* **ProvideCustomSlide**：YES
+  * 用于计算 Slide 变量。不过是否需要此 Quirk 取决于调试日志中的 `OCABC: Only N/256 slide values are usable!` 消息。如果日志中出现 `OCABC: All slides are usable! You can disable ProvideCustomSlide!`，你就可以禁用 `ProvideCustomSlide`。
+* **RebuildAppleMemoryMap**：YES
+  * 解决 10.6 及更旧版本上的早期内存内核崩溃。
+* **SetupVirtualMap**：YES
+  * 修复对 SetVirtualAddresses 虚拟地址的调用。
 
 :::
 
@@ -126,58 +126,58 @@ Settings relating to boot.efi patching and firmware fixes, depending where your 
 
 ![DeviceProperties](../images/config/config-universal/DP-no-igpu.png)
 
-### Add
+### 添加（Add）
 
-Sets device properties from a map.
+从映射中设置设备属性。
 
-By default, the Sample.plist has this section set for audio which we'll be setting up by setting the layout ID in the boot-args section, so removal of `PciRoot(0x0)/Pci(0x1b,0x0)` is also recommended from the `Add` section.
+默认情况下，Sample.plist 中的这一小节是为音频而设置的；而我们将通过在 boot-args 小节中设置 layout ID 来完成音频配置，因此也建议从 `Add` 小节中移除 `PciRoot(0x0)/Pci(0x1b,0x0)`。
 
-### Delete
+### 删除（Delete）
 
-Removes device properties from the map, for us we can ignore this
+从映射中移除设备属性，对我们来说可以忽略
 
-## Kernel
+## 内核（Kernel）
 
 ![Kernel](../images/config/config-universal/kernel-sandy-usb.png)
 
-### Add
+### 添加（Add）
 
-Here's where we specify which kexts to load, in what specific order to load, and what architectures each kext is meant for. By default we recommend leaving what ProperTree has done, however for 32-bit CPUs please see below:
+这里我们指定要加载哪些 kext（内核扩展）、按什么顺序加载，以及每个 kext 面向哪些架构。默认情况下，我们建议保持 ProperTree 自动生成的结果，不过对于 32 位 CPU，请参阅下文：
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-The main thing you need to keep in mind is:
+你需要记住的主要内容是：
 
-* Load order
-  * Remember that any plugins should load *after* its dependencies
-  * This means kexts like Lilu **must** come before VirtualSMC, AppleALC, WhateverGreen, etc
+* 加载顺序
+  * 记住，任何插件（plugin）都应该在其依赖项*之后*加载
+  * 这意味着像 Lilu 这样的 kext **必须**在 VirtualSMC、AppleALC、WhateverGreen 等之前加载
 
-A reminder that [ProperTree](https://github.com/corpnewt/ProperTree) users can run **Cmd/Ctrl + Shift + R** to add all their kexts in the correct order without manually typing each kext out.
+提醒一下，[ProperTree](https://github.com/corpnewt/ProperTree) 用户可以按 **Cmd/Ctrl + Shift + R** 来按正确顺序添加所有 kext，无需手动逐个输入。
 
 * **Arch**
-  * Architectures supported by this kext
-  * Currently supported values are `Any`, `i386` (32-bit), and `x86_64` (64-bit)
+  * 此 kext 支持的架构
+  * 当前支持的值为 `Any`、`i386`（32 位）和 `x86_64`（64 位）
 * **BundlePath**
-  * Name of the kext
-  * ex: `Lilu.kext`
+  * kext 的名称
+  * 例如：`Lilu.kext`
 * **Enabled**
-  * Self-explanatory, either enables or disables the kext
+  * 顾名思义，用于启用或禁用该 kext
 * **ExecutablePath**
-  * Path to the actual executable is hidden within the kext, you can see what path your kext has by right-clicking and selecting `Show Package Contents`. Generally, they'll be `Contents/MacOS/Kext` but some have kexts hidden within under `Plugin` folder. Do note that plist only kexts do not need this filled in.
-  * ex: `Contents/MacOS/Lilu`
+  * 实际可执行文件在 kext 内部的隐藏路径，你可以右键点击并选择 `Show Package Contents`（显示包内容）来查看你的 kext 的路径。通常它们是 `Contents/MacOS/Kext`，但有些 kext 会把其他 kext 藏在 `Plugin` 文件夹下。注意，仅包含 plist 的 kext 无需填写此项。
+  * 例如：`Contents/MacOS/Lilu`
 * **MinKernel**
-  * Lowest kernel version your kext will be injected into, see below table for possible values
-  * ex. `12.00.00` for OS X 10.8
+  * 该 kext 将被注入的最低内核版本，可能的取值见下表
+  * 例如 OS X 10.8 对应 `12.00.00`
 * **MaxKernel**
-  * Highest kernel version your kext will be injected into, see below table for possible values
-  * ex. `11.99.99` for OS X 10.7
+  * 该 kext 将被注入的最高内核版本，可能的取值见下表
+  * 例如 OS X 10.7 对应 `11.99.99`
 * **PlistPath**
-  * Path to the `info.plist` hidden within the kext
-  * ex: `Contents/Info.plist`
+  * kext 内部隐藏的 `info.plist` 路径
+  * 例如：`Contents/Info.plist`
 
-::: details Kernel Support Table
+::: details 内核支持表
 
-| OS X Version | MinKernel | MaxKernel |
+| OS X 版本 | MinKernel | MaxKernel |
 | :--- | :--- | :--- |
 | 10.4 | 8.0.0 | 8.99.99 |
 | 10.5 | 9.0.0 | 9.99.99 |
@@ -199,101 +199,101 @@ A reminder that [ProperTree](https://github.com/corpnewt/ProperTree) users can r
 
 :::
 
-### Emulate
+### 模拟（Emulate）
 
-Needed for spoofing unsupported CPUs like Pentiums and Celerons
+用于伪造不受支持的 CPU，例如 Pentium 和 Celeron
 
-* **Cpuid1Mask**: Leave this blank
-* **Cpuid1Data**: Leave this blank
+* **Cpuid1Mask**：留空
+* **Cpuid1Data**：留空
 
-### Force
+### 强制（Force）
 
-Used for loading kexts off system volume, only relevant for older operating systems where certain kexts are not present in the cache(ie. IONetworkingFamily in 10.6).
+用于从系统卷加载 kext，仅适用于较旧的操作系统——其中某些 kext 不在缓存中（例如 10.6 中的 IONetworkingFamily）。
 
-For us, we can ignore.
+对我们来说可以忽略。
 
-### Block
+### 阻止（Block）
 
-Blocks certain kexts from loading. Not relevant for us.
+阻止某些 kext 加载。与我们无关。
 
-### Patch
+### 补丁（Patch）
 
-Patches both the kernel and kexts.
+同时对内核和 kext 打补丁。
 
-### Quirks
+### Quirks（兼容性设置）
 
-::: tip Info
+::: tip 信息
 
-Settings relating to the kernel, for us we'll be changing the following:
+与内核相关的设置，我们需要修改以下内容：
 
-| Quirk | Enabled | Comment |
+| Quirk | 启用 | 说明 |
 | :--- | :--- | :--- |
-| AppleCpuPmCfgLock | YES | Not needed if `CFG-Lock` is disabled in the BIOS |
-| DisableIoMapper | YES | Not needed if `VT-D` is disabled in the BIOS |
-| LapicKernelPanic | NO | HP Machines will require this quirk |
+| AppleCpuPmCfgLock | YES | 如果 BIOS 中已禁用 `CFG-Lock`，则不需要 |
+| DisableIoMapper | YES | 如果 BIOS 中已禁用 `VT-D`，则不需要 |
+| LapicKernelPanic | NO | HP 机器需要启用此 Quirk |
 | PanicNoKextDump | YES | |
 | PowerTimeoutKernelPanic | YES | |
-| XhciPortLimit | YES | Disable if running macOS 11.3+ |
+| XhciPortLimit | YES | 运行 macOS 11.3 及以上版本时请禁用 |
 
 :::
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-* **AppleCpuPmCfgLock**: YES
-  * Only needed when CFG-Lock can't be disabled in BIOS
-  * Only applicable for Ivy Bridge and older
-    * Note: Broadwell and older require this when running 10.10 or older
-* **AppleXcpmCfgLock**: NO
-  * Only needed when CFG-Lock can't be disabled in BIOS
-  * Only applicable for Haswell and newer
-    * Note: Ivy Bridge-E is also included as it's XCPM capable
-* **CustomSMBIOSGuid**: NO
-  * Performs GUID patching for UpdateSMBIOSMode set to `Custom`. Usually relevant for Dell laptops
-  * Enabling this quirk with UpdateSMBIOSMode Custom mode can also disable SMBIOS injection into "non-Apple" OSes however we do not endorse this method as it breaks Bootcamp compatibility. Use at your own risk
-* **DisableIoMapper**: YES
-  * Needed to get around VT-D if either unable to disable in BIOS or needed for other operating systems, much better alternative to `dart=0` as SIP can stay on in Catalina
-* **DisableLinkeditJettison**: YES
-  * Allows Lilu and others to have more reliable performance without `keepsyms=1`
-* **DisableRtcChecksum**: NO
-  * Prevents AppleRTC from writing to primary checksum (0x58-0x59), required for users who either receive BIOS reset or are sent into Safe mode after reboot/shutdown
+* **AppleCpuPmCfgLock**：YES
+  * 仅在 BIOS 中无法禁用 CFG-Lock 时需要
+  * 仅适用于 Ivy Bridge 及更早平台
+    * 注意：Broadwell 及更早平台在运行 10.10 或更旧系统时需要此项
+* **AppleXcpmCfgLock**：NO
+  * 仅在 BIOS 中无法禁用 CFG-Lock 时需要
+  * 仅适用于 Haswell 及更新平台
+    * 注意：Ivy Bridge-E 同样包含在内，因为它支持 XCPM
+* **CustomSMBIOSGuid**：NO
+  * 为设置为 `Custom` 的 UpdateSMBIOSMode 执行 GUID 补丁。通常与戴尔笔记本相关
+  * 配合 UpdateSMBIOSMode 的 Custom 模式启用此 Quirk 时，也会禁用向“非 Apple”操作系统注入 SMBIOS；不过我们不推荐这种做法，因为它会破坏 Bootcamp 兼容性。风险自负
+* **DisableIoMapper**：YES
+  * 用于绕过 VT-D——无论是因为无法在 BIOS 中禁用，还是因为其他操作系统需要它。它比 `dart=0` 好得多，因为这样在 Catalina 中 SIP 可以保持开启
+* **DisableLinkeditJettison**：YES
+  * 让 Lilu 及其他 kext 在没有 `keepsyms=1` 的情况下也能获得更稳定的性能
+* **DisableRtcChecksum**：NO
+  * 阻止 AppleRTC 写入主校验和（0x58-0x59），适用于重启/关机后 BIOS 被重置或进入安全模式的用户
 * **ExtendBTFeatureFlags** NO
-  * Helpful for those having continuity issues with non-Apple/non-Fenvi cards
-* **LapicKernelPanic**: NO
-  * Disables kernel panic on AP core lapic interrupt, generally needed for HP systems. Clover equivalent is `Kernel LAPIC`
-* **LegacyCommpage**: NO
-  * Resolves SSSE3 requirement for 64 Bit CPUs in macOS, mainly relevant for 64-Bit Pentium 4 CPUs(ie. Prescott)
-* **PanicNoKextDump**: YES
-  * Allows for reading kernel panics logs when kernel panics occur
-* **PowerTimeoutKernelPanic**: YES
-  * Helps fix kernel panics relating to power changes with Apple drivers in macOS Catalina, most notably with digital audio.
-* **SetApfsTrimTimeout**: `-1`
-  * Sets trim timeout in microseconds for APFS filesystems on SSDs, only applicable for macOS 10.14 and newer with problematic SSDs.
-* **XhciPortLimit**: YES
-  * This is actually the 15 port limit patch, don't rely on it as it's not a guaranteed solution for fixing USB. Please create a [USB map](https://dortania.github.io/OpenCore-Post-Install/usb/) when possible.
-  * With macOS 11.3+, [XhciPortLimit may not function as intended.](https://github.com/dortania/bugtracker/issues/162) We recommend users either disable this quirk and map before upgrading or [map from Windows](https://github.com/USBToolBox/tool). You may also install macOS 11.2.3 or older.
+  * 有助于解决非 Apple/非 Fenvi 网卡遇到的连续互通（Continuity）问题
+* **LapicKernelPanic**：NO
+  * 禁用 AP 核心 LAPIC 中断引发的内核崩溃，通常 HP 系统需要。Clover 中的对应项是 `Kernel LAPIC`
+* **LegacyCommpage**：NO
+  * 解决 macOS 中 64 位 CPU 对 SSSE3 的要求，主要与 64 位 Pentium 4 CPU（即 Prescott）相关
+* **PanicNoKextDump**：YES
+  * 允许在内核崩溃时读取内核崩溃日志
+* **PowerTimeoutKernelPanic**：YES
+  * 有助于修复 macOS Catalina 中 Apple 驱动在电源状态切换时导致的内核崩溃，尤其是数字音频方面。
+* **SetApfsTrimTimeout**：`-1`
+  * 以微秒为单位设置 SSD 上 APFS 文件系统的 trim 超时时间，仅适用于 macOS 10.14 及更新版本中的问题 SSD。
+* **XhciPortLimit**：YES
+  * 这实际上是 15 端口限制补丁，不要依赖它，因为它并不能保证解决 USB 问题。有条件时请务必创建 [USB 映射](https://dortania.github.io/OpenCore-Post-Install/usb/)。
+  * 在 macOS 11.3 及更高版本中，[XhciPortLimit 可能无法按预期工作。](https://github.com/dortania/bugtracker/issues/162) 我们建议用户要么禁用此 Quirk 并在升级前完成映射，要么[从 Windows 进行映射](https://github.com/USBToolBox/tool)。你也可以安装 macOS 11.2.3 或更早版本。
 
 :::
 
 ### Scheme
 
-Settings related to legacy booting(ie. 10.4-10.6), for majority you can skip however for those planning to boot legacy OSes you can see below:
+与旧式引导（即 10.4-10.6）相关的设置，大多数人可以跳过；不过如果你打算引导旧版操作系统，请参阅下文：
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-* **FuzzyMatch**: True
-  * Used for ignoring checksums with kernelcache, instead opting for the latest cache available. Can help improve boot performance on many machines in 10.6
-* **KernelArch**: x86_64
-  * Set the kernel's arch type, you can choose between `Auto`, `i386` (32-bit), and `x86_64` (64-bit).
-  * If you're booting older OSes which require a 32-bit kernel(ie. 10.4 and 10.5) we recommend to set this to `Auto` and let macOS decide based on your SMBIOS. See below table for supported values:
-    * 10.4-10.5 — `x86_64`, `i386` or `i386-user32`
-      * `i386-user32` refers 32-bit userspace, so 32-bit CPUs must use this(or CPUs missing SSSE3)
-      * `x86_64` will still have a 32-bit kernelspace however will ensure 64-bit userspace in 10.4/5
-    * 10.6 — `i386`, `i386-user32`, or `x86_64`
-    * 10.7 — `i386` or `x86_64`
-    * 10.8 or newer — `x86_64`
+* **FuzzyMatch**：True
+  * 用于在检查 kernelcache 时忽略校验和，改为使用可用的最新缓存。在 10.6 下可以提升许多机器的启动性能
+* **KernelArch**：x86_64
+  * 设置内核的架构类型，可以在 `Auto`、`i386`（32 位）和 `x86_64`（64 位）之间选择。
+  * 如果你要引导需要 32 位内核的旧版系统（即 10.4 和 10.5），我们建议将其设为 `Auto`，让 macOS 根据你的 SMBIOS 来决定。支持的取值见下表：
+    * 10.4-10.5 — `x86_64`、`i386` 或 `i386-user32`
+      * `i386-user32` 指 32 位用户空间，因此 32 位 CPU 必须使用它（或缺少 SSSE3 的 CPU）
+      * `x86_64` 仍会使用 32 位内核空间，但会确保 10.4/5 下为 64 位用户空间
+    * 10.6 — `i386`、`i386-user32` 或 `x86_64`
+    * 10.7 — `i386` 或 `x86_64`
+    * 10.8 或更新版本 — `x86_64`
 
-* **KernelCache**: Auto
-  * Set kernel cache type, mainly useful for debugging and so we recommend `Auto` for best support
+* **KernelCache**：Auto
+  * 设置内核缓存类型，主要用于调试，因此我们建议设为 `Auto` 以获得最佳支持
 
 :::
 
@@ -301,30 +301,30 @@ Settings related to legacy booting(ie. 10.4-10.6), for majority you can skip how
 
 ![Misc](../images/config/config-universal/misc.png)
 
-### Boot
+### 启动（Boot）
 
-::: tip Info
+::: tip 信息
 
-| Quirk | Enabled | Comment |
+| Quirk | 启用 | 说明 |
 | :--- | :--- | :--- |
-| HideAuxiliary | YES | Press space to show macOS recovery and other auxiliary entries |
+| HideAuxiliary | YES | 按空格键显示 macOS 恢复模式及其他辅助条目 |
 
 :::
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-* **HideAuxiliary**: YES
-  * This option will hide supplementary entries, such as macOS recovery and tools, in the picker. Hiding auxiliary entries may increase boot performance on multi-disk systems. You can press space at the picker to show these entries
+* **HideAuxiliary**：YES
+  * 此选项会在启动选择器中隐藏辅助条目，例如 macOS 恢复模式和工具。隐藏辅助条目可以提升多磁盘系统的启动性能。你可以在选择器中按空格键显示这些条目
 
 :::
 
-### Debug
+### 调试（Debug）
 
-::: tip Info
+::: tip 信息
 
-Helpful for debugging OpenCore boot issues(We'll be changing everything *but* `DisplayDelay`):
+有助于调试 OpenCore 启动问题（我们会修改除 `DisplayDelay` 之外的*所有*项）：
 
-| Quirk | Enabled |
+| Quirk | 启用 |
 | :--- | :--- |
 | AppleDebug | YES |
 | ApplePanic | YES |
@@ -333,180 +333,180 @@ Helpful for debugging OpenCore boot issues(We'll be changing everything *but* `D
 
 :::
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-* **AppleDebug**: YES
-  * Enables boot.efi logging, useful for debugging. Note this is only supported on 10.15.4 and newer
-* **ApplePanic**: YES
-  * Attempts to log kernel panics to disk
-* **DisableWatchDog**: YES
-  * Disables the UEFI watchdog, can help with early boot issues
-* **DisplayLevel**: `2147483650`
-  * Shows even more debug information, requires debug version of OpenCore
-* **SysReport**: NO
-  * Helpful for debugging such as dumping ACPI tables
-  * Note that this is limited to DEBUG versions of OpenCore
-* **Target**: `67`
-  * Shows more debug information, requires debug version of OpenCore
+* **AppleDebug**：YES
+  * 启用 boot.efi 日志记录，对调试很有用。注意此功能仅在 10.15.4 及更新版本中受支持
+* **ApplePanic**：YES
+  * 尝试将内核崩溃日志记录到磁盘
+* **DisableWatchDog**：YES
+  * 禁用 UEFI 看门狗，有助于解决早期启动问题
+* **DisplayLevel**：`2147483650`
+  * 显示更多调试信息，需要 OpenCore 的调试版本
+* **SysReport**：NO
+  * 有助于调试，例如转储 ACPI 表
+  * 注意此功能仅限 OpenCore 的 DEBUG 版本使用
+* **Target**：`67`
+  * 显示更多调试信息，需要 OpenCore 的调试版本
 
-These values are based of those calculated in [OpenCore debugging](../troubleshooting/debug.md)
+这些数值是根据 [OpenCore 调试](../troubleshooting/debug.md) 中计算得出的
 
 :::
 
-### Security
+### 安全（Security）
 
-::: tip Info
+::: tip 信息
 
-Security is pretty self-explanatory, **do not skip**. We'll be changing the following:
+安全设置基本不言自明，**不要跳过**。我们将修改以下内容：
 
-| Quirk | Enabled | Comment |
+| Quirk | 启用 | 说明 |
 | :--- | :--- | :--- |
 | AllowSetDefault | YES | |
 | BlacklistAppleUpdate | YES | |
 | ScanPolicy | 0 | |
-| SecureBootModel | Default | Leave this as `Default` for OpenCore to automatically set the correct value corresponding to your SMBIOS. The next page goes into more detail about this setting. |
-| Vault | Optional | This is a word, it is not optional to omit this setting. You will regret it if you don't set it to Optional, note that it is case-sensitive |
+| SecureBootModel | Default | 保持为 `Default`，让 OpenCore 自动设置与你 SMBIOS 对应的正确值。下一页会更详细地介绍此项设置。 |
+| Vault | Optional | 这是一个单词值，并不是说可以省略此项。如果不设为 Optional，你一定会后悔，注意它是区分大小写的 |
 
 :::
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-* **AllowSetDefault**: YES
-  * Allow `CTRL+Enter` and `CTRL+Index` to set default boot device in the picker
-* **ApECID**: 0
-  * Used for netting personalized secure-boot identifiers, currently this quirk is unreliable due to a bug in the macOS installer so we highly encourage you to leave this as default.
-* **AuthRestart**: NO
-  * Enables Authenticated restart for FileVault 2 so password is not required on reboot. Can be considered a security risk so optional
-* **BlacklistAppleUpdate**: YES
-  * Used for blocking firmware updates, used as extra level of protection as macOS Big Sur no longer uses `run-efi-updater` variable
+* **AllowSetDefault**：YES
+  * 允许在启动选择器中用 `CTRL+Enter` 和 `CTRL+Index` 设置默认启动设备
+* **ApECID**：0
+  * 用于获取个性化的安全启动标识符，目前由于 macOS 安装程序中的 bug，此 Quirk 并不可靠，因此我们强烈建议保持默认值。
+* **AuthRestart**：NO
+  * 为 FileVault 2 启用认证重启（Authenticated Restart），这样重启时就无需输入密码。这可能被视为安全风险，因此为可选项
+* **BlacklistAppleUpdate**：YES
+  * 用于阻止固件更新，作为额外的保护层，因为 macOS Big Sur 已不再使用 `run-efi-updater` 变量
 
-* **DmgLoading**: Signed
-  * Ensures only signed DMGs load
-* **ExposeSensitiveData**: `6`
-  * Shows more debug information, requires debug version of OpenCore
-* **Vault**: `Optional`
-  * We won't be dealing vaulting so we can ignore, **you won't boot with this set to Secure**
-  * This is a word, it is not optional to omit this setting. You will regret it if you don't set it to `Optional`, note that it is case-sensitive
-* **ScanPolicy**: `0`
-  * `0` allows you to see all drives available, please refer to [Security](https://dortania.github.io/OpenCore-Post-Install/universal/security.html) section for further details. **Will not boot USB devices with this set to default**
-* **SecureBootModel**: Default
-  * Controls Apple's secure boot functionality in macOS, please refer to [Security](https://dortania.github.io/OpenCore-Post-Install/universal/security.html) section for further details.
-  * Note: Users may find upgrading OpenCore on an already installed system can result in early boot failures. To resolve this, see here: [Stuck on OCB: LoadImage failed - Security Violation](/troubleshooting/extended/kernel-issues.md#stuck-on-ocb-loadimage-failed-security-violation)
+* **DmgLoading**：Signed
+  * 确保只加载已签名的 DMG
+* **ExposeSensitiveData**：`6`
+  * 显示更多调试信息，需要 OpenCore 的调试版本
+* **Vault**：`Optional`
+  * 我们不会涉及 Vaulting，因此可以忽略，**此项设为 Secure 时你将无法启动**
+  * 这是一个单词值，并不是说可以省略此项。如果不设为 `Optional`，你一定会后悔，注意它是区分大小写的
+* **ScanPolicy**：`0`
+  * `0` 允许你看到所有可用的驱动器，详情请参阅[安全（Security）](https://dortania.github.io/OpenCore-Post-Install/universal/security.html)小节。**设为默认值时将无法从 USB 设备启动**
+* **SecureBootModel**：Default
+  * 控制 macOS 中 Apple 的安全启动功能，详情请参阅[安全（Security）](https://dortania.github.io/OpenCore-Post-Install/universal/security.html)小节。
+  * 注意：在已安装的系统上升级 OpenCore 可能会导致早期启动失败。要解决此问题，请参阅：[卡在 OCB: LoadImage failed - Security Violation](/troubleshooting/extended/kernel-issues.md#stuck-on-ocb-loadimage-failed-security-violation)
 
 :::
 
-### Serial
+### 串口（Serial）
 
-Used for serial debugging (Leave everything as default).
+用于串口调试（全部保持默认值）。
 
-### Tools
+### 工具（Tools）
 
-Used for running OC debugging tools like the shell, ProperTree's snapshot function will add these for you.
+用于运行 OC 调试工具，例如 shell。ProperTree 的快照功能会为你添加这些内容。
 
-### Entries
+### 条目（Entries）
 
-Used for specifying irregular boot paths that can't be found naturally with OpenCore.
+用于指定 OpenCore 无法自然找到的非标准启动路径。
 
-Won't be covered here, see 8.6 of [Configuration.pdf](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.pdf) for more info
+此处不涉及，详情请参阅 [Configuration.pdf](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.pdf) 的第 8.6 节
 
 ## NVRAM
 
 ![NVRAM](../images/config/config-universal/nvram.png)
 
-### Add
+### 添加（Add）
 
 ::: tip 4D1EDE05-38C7-4A6A-9CC6-4BCCA8B38C14
 
-Used for OpenCore's UI scaling, default will work for us. See in-depth section for more info
+用于 OpenCore 的界面缩放，默认值对我们来说就够用了。更多信息请参阅深入信息部分
 
 :::
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-Booter Path, mainly used for UI modification
+Booter 路径，主要用于修改界面
 
-* **DefaultBackgroundColor**: Background color used by boot.efi
-  * `00000000`: Syrah Black
-  * `BFBFBF00`: Light Gray
+* **DefaultBackgroundColor**：boot.efi 使用的背景颜色
+  * `00000000`：Syrah Black（黑）
+  * `BFBFBF00`：Light Gray（浅灰）
 
 :::
 
 ::: tip 4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102
 
-OpenCore's NVRAM GUID, mainly relevant for RTCMemoryFixup users
+OpenCore 的 NVRAM GUID，主要与 RTCMemoryFixup 用户相关
 
 :::
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-* **rtc-blacklist**: <>
-  * To be used in conjunction with RTCMemoryFixup, see here for more info: [Fixing RTC write issues](https://dortania.github.io/OpenCore-Post-Install/misc/rtc.html#finding-our-bad-rtc-region)
-  * Most users can ignore this section
+* **rtc-blacklist**：<>
+  * 与 RTCMemoryFixup 配合使用，更多信息请参阅这里：[修复 RTC 写入问题](https://dortania.github.io/OpenCore-Post-Install/misc/rtc.html#finding-our-bad-rtc-region)
+  * 大多数用户可以忽略此小节
 
 :::
 
 ::: tip 7C436110-AB2A-4BBB-A880-FE41995C9F82
 
-System Integrity Protection bitmask
+系统完整性保护（System Integrity Protection）位掩码
 
-* **General Purpose boot-args**:
+* **通用 boot-args**：
 
-| boot-args | Description |
+| boot-args | 说明 |
 | :--- | :--- |
-| **-v** | This enables verbose mode, which shows all the behind-the-scenes text that scrolls by as you're booting instead of the Apple logo and progress bar. It's invaluable to any Hackintosher, as it gives you an inside look at the boot process, and can help you identify issues, problem kexts, etc. |
-| **debug=0x100** | This disables macOS's watchdog which helps prevents a reboot on a kernel panic. That way you can *hopefully* glean some useful info and follow the breadcrumbs to get past the issues. |
-| **keepsyms=1** | This is a companion setting to debug=0x100 that tells the OS to also print the symbols on a kernel panic. That can give some more helpful insight as to what's causing the panic itself. |
-| **alcid=1** | Used for setting layout-id for AppleALC, see [supported codecs](https://github.com/acidanthera/applealc/wiki/supported-codecs) to figure out which layout to use for your specific system. More info on this is covered in the [Post-Install Page](https://dortania.github.io/OpenCore-Post-Install/) |
+| **-v** | 启用啰嗦模式（Verbose），启动时会滚动显示所有后台文本，而不是 Apple 标志和进度条。它对任何黑苹果玩家都极其宝贵，因为它能让你窥探启动过程内部，并帮助你定位问题、有问题的 kext 等。 |
+| **debug=0x100** | 禁用 macOS 的看门狗，有助于防止内核崩溃时直接重启。这样你*有望*获取一些有用信息，顺着线索排查问题。 |
+| **keepsyms=1** | 这是 debug=0x100 的配套设置，告知系统在内核崩溃时同时打印符号。这能为崩溃的原因提供更多有用的线索。 |
+| **alcid=1** | 用于设置 AppleALC 的 layout-id，请参阅[支持的编解码器](https://github.com/acidanthera/applealc/wiki/supported-codecs)以确定适合你具体系统的 layout。更多信息请参见[安装后页面](https://dortania.github.io/OpenCore-Post-Install/) |
 
-* **GPU-Specific boot-args**:
+* **GPU 专用 boot-args**：
 
-| boot-args | Description |
+| boot-args | 说明 |
 | :--- | :--- |
-| **agdpmod=pikera** | Used for disabling board ID checks on some Navi GPUs (RX 5000 & 6000 series), without this you'll get a black screen. **Don't use if you don't have Navi** (ie. Polaris and Vega cards shouldn't use this) |
-| **-radcodec** | Used for allowing officially unsupported AMD GPUs (spoofed) to use the Hardware Video Encoder |
-| **radpg=15** | Used for disabling some power-gating modes, helpful for properly initializing AMD Cape Verde based GPUs |
-| **unfairgva=1** | Used for fixing hardware DRM support on supported AMD GPUs |
-| **nvda_drv_vrl=1** | Used for enabling NVIDIA's Web Drivers on Maxwell and Pascal cards in macOS Sierra and High Sierra |
+| **agdpmod=pikera** | 用于在部分 Navi GPU（RX 5000 和 6000 系列）上禁用板卡 ID 检查，没有它会出现黑屏。**如果你没有 Navi 显卡请不要使用**（即 Polaris 和 Vega 显卡不应使用此项） |
+| **-radcodec** | 用于让官方不支持的 AMD GPU（经伪造后）使用硬件视频编码器 |
+| **radpg=15** | 用于禁用某些电源门控模式，有助于正确初始化基于 AMD Cape Verde 的 GPU |
+| **unfairgva=1** | 用于修复受支持的 AMD GPU 上的硬件 DRM 支持 |
+| **nvda_drv_vrl=1** | 用于在 macOS Sierra 和 High Sierra 中为 Maxwell 和 Pascal 显卡启用 NVIDIA Web Drivers |
 
-* **csr-active-config**: `00000000`
-  * Settings for 'System Integrity Protection' (SIP). It is generally recommended to change this with `csrutil` via the recovery partition.
-  * csr-active-config by default is set to `00000000` which enables System Integrity Protection. You can choose a number of different values but overall we recommend keeping this enabled for best security practices. More info can be found in our troubleshooting page: [Disabling SIP](../troubleshooting/extended/post-issues.md#disabling-sip)
+* **csr-active-config**：`00000000`
+  * “系统完整性保护”（SIP）的设置。一般建议在恢复分区中通过 `csrutil` 进行修改。
+  * csr-active-config 默认为 `00000000`，即启用系统完整性保护。你可以选择许多不同的值，但总体而言我们建议保持启用，以获得最佳的安全性。更多信息可在故障排查页面中找到：[禁用 SIP](../troubleshooting/extended/post-issues.md#disabling-sip)
 
-* **run-efi-updater**: `No`
-  * This is used to prevent Apple's firmware update packages from installing and breaking boot order; this is important as these firmware updates (meant for Macs) will not work.
+* **run-efi-updater**：`No`
+  * 用于阻止 Apple 的固件更新包安装并破坏启动顺序；这很重要，因为这些（原本面向 Mac 的）固件更新在你的机器上无法工作。
 
-* **prev-lang:kbd**: <>
-  * Needed for non-latin keyboards in the format of `lang-COUNTRY:keyboard`, recommended to keep blank though you can specify it(**Default in Sample config is Russian**):
-  * American: `en-US:0`(`656e2d55533a30` in HEX)
-  * Full list can be found in [AppleKeyboardLayouts.txt](https://github.com/acidanthera/OpenCorePkg/blob/master/Utilities/AppleKeyboardLayouts/AppleKeyboardLayouts.txt)
-  * Hint: `prev-lang:kbd` can be changed into a String so you can input `en-US:0` directly instead of converting to HEX
-  * Hint 2: `prev-lang:kbd` can be set to a blank variable (eg. `<>`) which will force the Language Picker to appear instead at first boot up.
+* **prev-lang:kbd**：<>
+  * 非拉丁键盘需要此项，格式为 `lang-COUNTRY:keyboard`，建议保持留空，但你也可以自行指定（**Sample 配置中默认为俄语**）：
+  * 美式英语：`en-US:0`（十六进制为 `656e2d55533a30`）
+  * 完整列表可在 [AppleKeyboardLayouts.txt](https://github.com/acidanthera/OpenCorePkg/blob/master/Utilities/AppleKeyboardLayouts/AppleKeyboardLayouts.txt) 中找到
+  * 提示：`prev-lang:kbd` 可以改为字符串（String）类型，这样你就可以直接输入 `en-US:0`，而无需转换为十六进制
+  * 提示 2：`prev-lang:kbd` 可以设置为空值（例如 `<>`），这样在首次启动时会强制显示语言选择器。
 
-| Key | Type | Value |
+| 键 | 类型 | 值 |
 | :--- | :--- | :--- |
 | prev-lang:kbd | String | en-US:0 |
 
 :::
 
-### Delete
+### 删除（Delete）
 
-::: tip Info
+::: tip 信息
 
-Forcibly rewrites NVRAM variables, do note that `Add` **will not overwrite** values already present in NVRAM so values like `boot-args` should be left alone. For us, we'll be changing the following:
+强制重写 NVRAM 变量，需要注意 `Add` **不会覆盖** NVRAM 中已有的值，因此像 `boot-args` 这样的值应在此处处理。我们将修改以下内容：
 
-| Quirk | Enabled |
+| Quirk | 启用 |
 | :--- | :--- |
 | WriteFlash | YES |
 
 :::
 
-::: details More in-depth Info
+::: details 更多深入信息
 
 * **LegacySchema**
-  * Used for assigning NVRAM variables, used with `OpenVariableRuntimeDxe.efi`. Only needed for systems without native NVRAM
+  * 用于分配 NVRAM 变量，与 `OpenVariableRuntimeDxe.efi` 配合使用。仅在没有原生 NVRAM 的系统上需要
 
-* **WriteFlash**: YES
-  * Enables writing to flash memory for all added variables.
+* **WriteFlash**：YES
+  * 允许把所有添加的变量写入闪存。
 
 :::
 
@@ -514,21 +514,21 @@ Forcibly rewrites NVRAM variables, do note that `Add` **will not overwrite** val
 
 ![PlatformInfo](../images/config/config.plist/ivy-bridge/smbios.png)
 
-::: tip Info
+::: tip 信息
 
-For setting up the SMBIOS info, we'll use CorpNewt's [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) application.
+要设置 SMBIOS 信息，我们将使用 CorpNewt 的 [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) 应用程序。
 
-For this Clarkdale example, we'll chose the iMac11,2 SMBIOS - this is done intentionally for compatibility's sake. There are 3 main SMBIOS used for Clarkdale:
+在这个 Clarkdale 示例中，我们选择了 iMac11,2 的 SMBIOS——这是出于兼容性考虑而刻意为之的。Clarkdale 主要使用 3 种 SMBIOS：
 
-| SMBIOS | Hardware |
+| SMBIOS | 硬件 |
 | :--- | :--- |
 | iMac11,1 | Lynnfield SMBIOS |
 | iMac11,2 | Clarkdale SMBIOS |
-| MacPro6,1 |  Mojave and newer SMBIOS |
+| MacPro6,1 |  Mojave 及更新版本使用的 SMBIOS |
 
-* If you plan to later run macOS 10.14, Mojave or newer, MacPro6,1 will be the recommended SMBIOS and the iGPU must be disabled in the BIOS due to no longer being supported
+* 如果你之后打算运行 macOS 10.14 Mojave 或更新版本，推荐使用 MacPro6,1 作为 SMBIOS，并且由于 iGPU 不再受支持，必须在 BIOS 中禁用 iGPU
 
-Run GenSMBIOS, pick option 1 for downloading MacSerial and Option 3 for selecting out SMBIOS.  This will give us an output similar to the following:
+运行 GenSMBIOS，选择选项 1 下载 MacSerial，选择选项 3 来生成 SMBIOS。输出大致如下：
 
 ```sh
   #######################################################
@@ -541,55 +541,55 @@ Board Serial: C02309301QXF2FRJC
 SmUUID:       A154B586-874B-4E57-A1FF-9D6E503E4580
 ```
 
-The `Type` part gets copied to Generic -> SystemProductName.
+`Type` 部分复制到 Generic -> SystemProductName。
 
-The `Serial` part gets copied to Generic -> SystemSerialNumber.
+`Serial` 部分复制到 Generic -> SystemSerialNumber。
 
-The `Board Serial` part gets copied to Generic -> MLB.
+`Board Serial` 部分复制到 Generic -> MLB。
 
-The `SmUUID` part gets copied to Generic -> SystemUUID.
+`SmUUID` 部分复制到 Generic -> SystemUUID。
 
-We set Generic -> ROM to either an Apple ROM (dumped from a real Mac), your NIC MAC address, or any random MAC address (could be just 6 random bytes, for this guide we'll use `11223300 0000`. After install follow the [Fixing iServices](https://dortania.github.io/OpenCore-Post-Install/universal/iservices.html) page on how to find your real MAC Address)
+Generic -> ROM 可以设置为 Apple ROM（从真 Mac 上转储得到）、你的网卡 MAC 地址，或者任意随机 MAC 地址（可以只是 6 个随机字节，本指南中我们使用 `11223300 0000`）。安装完成后请按照[修复 iServices](https://dortania.github.io/OpenCore-Post-Install/universal/iservices.html) 页面查找你真实的 MAC 地址
 
-**Reminder that you need an invalid serial! When inputting your serial number in [Apple's Check Coverage Page](https://checkcoverage.apple.com), you should get a message such as "Unable to check coverage for this serial number."**
+**再次提醒，你需要一个无效的序列号！在 [Apple 的保修查询页面](https://checkcoverage.apple.com) 输入你的序列号时，应该会出现类似 “Unable to check coverage for this serial number.” 的提示。**
 
-**Automatic**: YES
+**Automatic**：YES
 
-* Generates PlatformInfo based on Generic section instead of DataHub, NVRAM, and SMBIOS sections
+* 根据 Generic 小节生成 PlatformInfo，而不是使用 DataHub、NVRAM 和 SMBIOS 小节
 
 :::
 
 ### Generic
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-* **AdviseFeatures**: NO
-  * Used for when the EFI partition isn't first on the Windows drive
+* **AdviseFeatures**：NO
+  * 用于 EFI 分区不在 Windows 磁盘首位的情况
 
-* **MaxBIOSVersion**: NO
-  * Sets BIOS version to Max to avoid firmware updates in Big Sur+, mainly applicable for genuine Macs.
+* **MaxBIOSVersion**：NO
+  * 将 BIOS 版本设为最大值，以避免 Big Sur 及以上版本中的固件更新，主要适用于正品 Mac。
 
-* **ProcessorType**: `0`
-  * Set to `0` for automatic type detection, however this value can be overridden if desired. See [AppleSmBios.h](https://github.com/acidanthera/OpenCorePkg/blob/master/Include/Apple/IndustryStandard/AppleSmBios.h) for possible values
+* **ProcessorType**：`0`
+  * 设为 `0` 即自动检测类型，不过如有需要也可以覆盖此值。可能的取值请参阅 [AppleSmBios.h](https://github.com/acidanthera/OpenCorePkg/blob/master/Include/Apple/IndustryStandard/AppleSmBios.h)
 
-* **SpoofVendor**: YES
-  * Swaps vendor field for Acidanthera, generally not safe to use Apple as a vendor in most case
+* **SpoofVendor**：YES
+  * 把厂商字段替换为 Acidanthera，大多数情况下把 Apple 用作厂商并不安全
 
-* **SystemMemoryStatus**: Auto
-  * Sets whether memory is soldered or not in SMBIOS info, purely cosmetic and so we recommend `Auto`
+* **SystemMemoryStatus**：Auto
+  * 在 SMBIOS 信息中设置内存是否为焊接的，纯属外观显示，因此我们建议 `Auto`
 
-* **UpdateDataHub**: YES
-  * Update Data Hub fields
+* **UpdateDataHub**：YES
+  * 更新 Data Hub 字段
 
-* **UpdateNVRAM**: YES
-  * Update NVRAM fields
+* **UpdateNVRAM**：YES
+  * 更新 NVRAM 字段
 
-* **UpdateSMBIOS**: YES
-  * Updates SMBIOS fields
+* **UpdateSMBIOS**：YES
+  * 更新 SMBIOS 字段
 
-* **UpdateSMBIOSMode**: Create
-  * Replace the tables with newly allocated EfiReservedMemoryType, use `Custom` on Dell laptops requiring `CustomSMBIOSGuid` quirk
-  * Setting to `Custom` with `CustomSMBIOSGuid` quirk enabled can also disable SMBIOS injection into "non-Apple" OSes however we do not endorse this method as it breaks Bootcamp compatibility. Use at your own risk
+* **UpdateSMBIOSMode**：Create
+  * 用新分配的 EfiReservedMemoryType 替换这些表；对于需要 `CustomSMBIOSGuid` Quirk 的戴尔笔记本，请使用 `Custom`
+  * 在启用 `CustomSMBIOSGuid` Quirk 的情况下设为 `Custom`，也会禁用向“非 Apple”操作系统注入 SMBIOS；不过我们不推荐这种做法，因为它会破坏 Bootcamp 兼容性。风险自负
 
 :::
 
@@ -597,152 +597,152 @@ We set Generic -> ROM to either an Apple ROM (dumped from a real Mac), your NIC 
 
 ![](../images/config/config-legacy/uefi-sandy-desktop.png)
 
-**ConnectDrivers**: YES
+**ConnectDrivers**：YES
 
-* Forces .efi drivers, change to NO will automatically connect added UEFI drivers. This can make booting slightly faster, but not all drivers connect themselves. E.g. certain file system drivers may not load.
+* 强制连接 .efi 驱动；改为 NO 时，会自动连接已添加的 UEFI 驱动。这能让启动稍微快一点，但并非所有驱动都能自行连接，例如某些文件系统驱动可能无法加载。
 
-### Drivers
+### 驱动（Drivers）
 
-Add your .efi drivers here.
+在这里添加你的 .efi 驱动。
 
-Only drivers present here should be:
+这里应该只保留以下驱动：
 
 * HfsPlusLegacy.efi
 * OpenRuntime.efi
-* OpenUsbKbDxe.efi(If your firmware does not support UEFI)
+* OpenUsbKbDxe.efi（如果你的固件不支持 UEFI）
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-| Key | Type | Description |
+| 键 | 类型 | 说明 |
 | :--- | :--- | :--- |
-| Path | String | Path of the file from `OC/Drivers` directory |
-| LoadEarly | Boolean | Load the driver early before NVRAM setup, should only be enabled for `OpenRuntime.efi` and `OpenVariableRuntimeDxe.efi` if using legacy NVRAM |
-| Arguments | String | Some drivers accept additional arguments which are specified here. |
+| Path | String | 文件相对于 `OC/Drivers` 目录的路径 |
+| LoadEarly | Boolean | 在 NVRAM 设置之前提前加载驱动，仅在使用旧式 NVRAM 时应为 `OpenRuntime.efi` 和 `OpenVariableRuntimeDxe.efi` 启用 |
+| Arguments | String | 某些驱动接受额外的参数，在此指定。 |
 
 :::
 
 ### APFS
 
-By default, OpenCore only loads APFS drivers from macOS Big Sur and newer. If you are booting macOS Catalina or earlier, you may need to set a new minimum version/date.
-Not setting this can result in OpenCore not finding your macOS partition!
+默认情况下，OpenCore 只从 macOS Big Sur 及更新版本加载 APFS 驱动。如果你要引导 macOS Catalina 或更早版本，可能需要设置新的最低版本/日期。
+不设置此项可能会导致 OpenCore 找不到你的 macOS 分区！
 
-macOS Sierra and earlier use HFS instead of APFS. You can skip this section if booting older versions of macOS.
+macOS Sierra 及更早版本使用 HFS 而不是 APFS。如果你引导的是较旧版本的 macOS，可以跳过此小节。
 
 ::: tip APFS Versions
 
-Both MinVersion and MinDate need to be set if changing the minimum version.
+如果要修改最低版本，MinVersion 和 MinDate 都需要设置。
 
-| macOS Version | Min Version | Min Date |
+| macOS 版本 | Min Version | Min Date |
 | :------------ | :---------- | :------- |
-| High Sierra (`10.13.6`) | `748077008000000` | `20180621` |
-| Mojave (`10.14.6`) | `945275007000000` | `20190820` |
-| Catalina (`10.15.4`) | `1412101001000000` | `20200306` |
-| No restriction | `-1` | `-1` |
+| High Sierra（`10.13.6`） | `748077008000000` | `20180621` |
+| Mojave（`10.14.6`） | `945275007000000` | `20190820` |
+| Catalina（`10.15.4`） | `1412101001000000` | `20200306` |
+| 不限制 | `-1` | `-1` |
 
 :::
 
-### Audio
+### 音频（Audio）
 
-Related to AudioDxe settings, for us we'll be ignoring(leave as default). This is unrelated to audio support in macOS.
+与 AudioDxe 设置相关，对我们来说可以忽略（保持默认值）。这与 macOS 中的音频支持无关。
 
-* For further use of AudioDxe and the Audio section, please see the Post Install page: [Add GUI and Boot-chime](https://dortania.github.io/OpenCore-Post-Install/)
+* 关于 AudioDxe 和 Audio 小节的进一步用法，请参阅安装后页面：[添加 GUI 与启动音](https://dortania.github.io/OpenCore-Post-Install/)
 
-### Input
+### 输入（Input）
 
-::: tip Info
+::: tip 信息
 
-Related to boot.efi keyboard passthrough used for FileVault and Hotkey support, leave everything here as default besides:
+与 boot.efi 的键盘直通相关，用于 FileVault 和快捷键支持。除以下内容外，其余全部保持默认值：
 
-| Quirk | Value | Comment |
+| Quirk | 值 | 说明 |
 | :--- | :--- | :--- |
-| KeySupport | NO | Enable if your BIOS supports UEFI |
+| KeySupport | NO | 如果你的 BIOS 支持 UEFI，请启用此项 |
 
 :::
 
-### Output
+### 输出（Output）
 
-Relating to OpenCore's visual output, leave everything here as default as we have no use for these quirks.
+与 OpenCore 的视觉输出相关，这里全部保持默认值即可，因为这些 Quirks 我们不会用到。
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-| Output | Value | Comment |
+| 输出 | 值 | 说明 |
 | :--- | :--- | :--- |
-| UIScale | `0` | `0` will automatically set based on resolution<br/>`-1` will leave it unchanged<br/>`1` for 1x scaling, for normal displays<br/>`2` for 2x scaling, for HiDPI displays |
+| UIScale | `0` | `0` 会根据分辨率自动设置<br/>`-1` 保持原样不变<br/>`1` 表示 1 倍缩放，适用于普通显示器<br/>`2` 表示 2 倍缩放，适用于 HiDPI 显示器 |
 
 :::
 
 ### ProtocolOverrides
 
-Mainly relevant for Virtual machines, legacy macs and FileVault users. See here for more details: [Security and FileVault](https://dortania.github.io/OpenCore-Post-Install/)
+主要与虚拟机、旧款 Mac 以及 FileVault 用户相关。更多详情请参阅：[安全与 FileVault](https://dortania.github.io/OpenCore-Post-Install/)
 
-### Quirks
+### Quirks（兼容性设置）
 
-::: tip Info
-Relating to quirks with the UEFI environment, for us we'll be changing the following:
+::: tip 信息
+与 UEFI 环境相关的 Quirks，我们需要修改以下内容：
 
-| Quirk | Enabled | Comment |
+| Quirk | 启用 | 说明 |
 | :--- | :--- | :--- |
 | IgnoreInvalidFlexRatio | YES | |
-| UnblockFsConnect | NO | Needed mainly by HP motherboards |
+| UnblockFsConnect | NO | 主要供 HP 主板使用 |
 
 :::
 
-::: details More in-depth Info
+::: details 更多深入信息
 
-* **IgnoreInvalidFlexRatio**: YES
-  * Fix for when MSR_FLEX_RATIO (0x194) can't be disabled in the BIOS, required for all pre-Skylake based systems
+* **IgnoreInvalidFlexRatio**：YES
+  * 用于解决 BIOS 中无法禁用 MSR_FLEX_RATIO（0x194）的问题，所有 Skylake 之前的系统都需要此项
 
-* **DisableSecurityPolicy**: NO
-  * Disables platform security policy in firmware, recommended for buggy firmwares where disabling Secure Boot does not allow 3rd party firmware drivers to load.
-  * If running a Microsoft Surface device, recommended to enable this option
+* **DisableSecurityPolicy**：NO
+  * 禁用固件中的平台安全策略，推荐在那些即使禁用 Secure Boot 仍不允许加载第三方固件驱动的有问题的固件上使用。
+  * 如果你运行的是 Microsoft Surface 设备，建议启用此选项
 
-* **RequestBootVarRouting**: YES
-  * Redirects AptioMemoryFix from `EFI_GLOBAL_VARIABLE_GUID` to `OC_VENDOR_VARIABLE_GUID`. Needed for when firmware tries to delete boot entries and is recommended to be enabled on all systems for correct update installation, Startup Disk control panel functioning, etc.
+* **RequestBootVarRouting**：YES
+  * 将 AptioMemoryFix 从 `EFI_GLOBAL_VARIABLE_GUID` 重定向到 `OC_VENDOR_VARIABLE_GUID`。当固件试图删除启动项时需要，并且建议在所有系统上启用，以确保更新正确安装、“启动磁盘”控制面板正常工作等。
 
-* **UnblockFsConnect**: NO
-  * Some firmware block partition handles by opening them in By Driver mode, which results in File System protocols being unable to install. Mainly relevant for HP systems when no drives are listed
+* **UnblockFsConnect**：NO
+  * 某些固件会以 By Driver 模式打开分区句柄来阻止它们，导致文件系统协议无法安装。主要与未列出任何驱动器的 HP 系统相关
 
 :::
 
 ### ReservedMemory
 
-Used for exempting certain memory regions from OSes to use, mainly relevant for Sandy Bridge iGPUs or systems with faulty memory. Use of this quirk is not covered in this guide
+用于把某些内存区域保留起来，不供操作系统使用，主要与 Sandy Bridge 核显或内存有问题的系统相关。本指南不涉及此 Quirk 的用法。
 
-## Cleaning up
+## 收尾清理
 
-And now you're ready to save and place it into your EFI under EFI/OC.
+现在你可以保存它，并放到 EFI 分区下的 EFI/OC 目录中了。
 
-For those having booting issues, please make sure to read the [Troubleshooting section](../troubleshooting/troubleshooting.md) first and if your questions are still unanswered we have plenty of resources at your disposal:
+如果你遇到启动问题，请务必先阅读[故障排查章节](../troubleshooting/troubleshooting.md)；如果仍有疑问，我们还有许多资源可供你使用：
 
 * [r/Hackintosh Subreddit](https://www.reddit.com/r/hackintosh/)
 * [r/Hackintosh Discord](https://discord.gg/2QYd7ZT)
 
-## Intel BIOS settings
+## Intel BIOS 设置
 
-* Note: Most of these options may not be present in your firmware, we recommend matching up as closely as possible but don't be too concerned if many of these options are not available in your BIOS
+* 注意：这些选项中的大部分可能并不存在于你的固件中，我们建议尽可能对照设置，但如果 BIOS 中找不到其中许多选项，也不必过于担心
 
-### Disable
+### 禁用
 
-* Fast Boot
-* Secure Boot
-* Serial/COM Port
-* Parallel Port
-* VT-d (can be enabled if you set `DisableIoMapper` to YES)
-* Compatibility Support Module (CSM) (**Must be off in most cases, GPU errors/stalls like `gIO` are common when this option is enabled**)
-* Thunderbolt (For initial install, as Thunderbolt can cause issues if not setup correctly)
+* Fast Boot（快速启动）
+* Secure Boot（安全启动）
+* Serial/COM Port（串口/COM 端口）
+* Parallel Port（并口）
+* VT-d（如果把 `DisableIoMapper` 设为 YES，也可以保持启用）
+* Compatibility Support Module（CSM，兼容性支持模块）（**大多数情况下必须关闭，开启此选项时常见的现象是 GPU 报错或卡在类似 `gIO` 的位置**）
+* Thunderbolt（首次安装时请关闭，因为 Thunderbolt 若配置不当会引发问题）
 * Intel SGX
 * Intel Platform Trust
-* CFG Lock (MSR 0xE2 write protection)(**This must be off, if you can't find the option then enable `AppleCpuPmCfgLock` under Kernel -> Quirks. Your hack will not boot with CFG-Lock enabled**)
+* CFG Lock（MSR 0xE2 写保护）（**此项必须关闭；如果找不到该选项，请在 Kernel -> Quirks 下启用 `AppleCpuPmCfgLock`。CFG-Lock 启用时你的黑苹果将无法启动**）
 
-### Enable
+### 启用
 
 * VT-x
 * Above 4G Decoding
-* Hyper-Threading
+* Hyper-Threading（超线程）
 * Execute Disable Bit
 * EHCI/XHCI Hand-off
-* OS type: Windows 8.1/10 UEFI Mode (some motherboards may require "Other OS" instead)
-* DVMT Pre-Allocated(iGPU Memory): 32MB or higher
-* SATA Mode: AHCI
+* OS type（操作系统类型）：Windows 8.1/10 UEFI Mode（某些主板可能需要改为“Other OS”）
+* DVMT Pre-Allocated（iGPU Memory，预分配显存）：32MB 或更高
+* SATA Mode：AHCI
 
-# Once done here, we need to edit a couple extra values. Head to the [Apple Secure Boot Page](../config.plist/security.md)
+# 到这里完成后，我们还需要修改几个额外的值。请前往 [Apple 安全启动页面](../config.plist/security.md)

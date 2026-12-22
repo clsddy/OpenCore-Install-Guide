@@ -1,28 +1,28 @@
-# Apple Secure Boot
+# Apple Secure Boot（Apple 安全启动）
 
-These settings in your config.plist can restrict which macOS versions OpenCore will boot. You will want to check these really quick before booting your USB.
+config.plist 中的这些设置会限制 OpenCore 可以引导哪些 macOS 版本。在引导你的 USB 启动盘之前，最好快速检查一下。
 
 ## Misc
 
-### Security -> SecureBootModel
+### 安全设置（Security）-> SecureBootModel
 
-OpenCore by default has [Apple Secure Boot](https://dortania.github.io/OpenCore-Post-Install/universal/security/applesecureboot.html#what-is-apple-secure-boot) enabled.
-This enables security features such as the verification of macOS' `boot.efi`, with the side effect of restricting which macOS versions OpenCore will boot.
+OpenCore 默认启用了 [Apple Secure Boot](https://dortania.github.io/OpenCore-Post-Install/universal/security/applesecureboot.html#what-is-apple-secure-boot)。
+这会启用一些安全特性，例如校验 macOS 的 `boot.efi`，其副作用是限制 OpenCore 能够引导的 macOS 版本。
 
-* Sonoma to Tahoe (14.4 - 26.x): To be able to update, set to `Disabled`. For more information, check the `OTA Updates` section of [Tahoe](../extras/tahoe.md).
-* Big Sur to Sonoma (11.0 - 14.3): The recommended value is `Default`.
-* High Sierra-Catalina (10.13-10.15):
-  * If your model is not listed below, set to `Disabled`.
-  * If running NVIDIA Web Drivers, set to `Disabled`.
-  * If your model is listed, compare the minimum version with the version your installing. Disable if your installer is below the minimum version listed for your SMBIOS.
-* Sierra and Below (10.4-10.12): This setting has no effect.
-* If booting multiple versions, you may need to set the value to `Disabled`.
-  * For example, a non-T2 SMBIOS booting High Sierra and Big Sur would need this disabled.
-  * A T2 SMBIOS would be limited by the minimum version listed below.
+* Sonoma 到 Tahoe（14.4 - 26.x）：为了能够更新，请设为 `Disabled`。更多信息请查看 [Tahoe](../extras/tahoe.md) 的 `OTA Updates` 小节。
+* Big Sur 到 Sonoma（11.0 - 14.3）：推荐值为 `Default`。
+* High Sierra 到 Catalina（10.13-10.15）：
+  * 如果你的机型不在下表中，请设为 `Disabled`。
+  * 如果使用 NVIDIA Web 驱动，请设为 `Disabled`。
+  * 如果你的机型在表中，请把最低版本与你正在安装的版本进行比较。如果你的安装程序版本低于你的 SMBIOS 所对应的最低版本，请禁用此项。
+* Sierra 及更低版本（10.4-10.12）：此设置不起作用。
+* 如果要引导多个版本，你可能需要把值设为 `Disabled`。
+  * 例如，一台非 T2 的 SMBIOS 要同时引导 High Sierra 和 Big Sur，就需要禁用此项。
+  * 而 T2 的 SMBIOS 则会受限于下表所列的最低版本。
 
-::: details T2 Mac Models
+::: details T2 Mac 机型
 
-| SMBIOS                                              | Minimum macOS Version |
+| SMBIOS                                              | 最低 macOS 版本 |
 | :---                                                | :---                  |
 | iMacPro1,1 (December 2017)                          | 10.13.2 (17C2111)     |
 | MacBookPro15,1 (July 2018)                          | 10.13.6 (17G2112)     |
@@ -43,4 +43,4 @@ This enables security features such as the verification of macOS' `boot.efi`, wi
 
 :::
 
-# Now with all this done, head to the [Installation Page](../installation/installation-process.md)
+# 完成以上所有步骤后，前往 [安装页面](../installation/installation-process.md)

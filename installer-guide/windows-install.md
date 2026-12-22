@@ -1,23 +1,23 @@
-# Making the installer in Windows
+# 在 Windows 中制作安装程序
 
-While you don't need a fresh install of macOS to use OpenCore, some users prefer having a fresh slate with their boot manager upgrades.
+虽然使用 OpenCore 并不需要全新安装 macOS，但有些用户在升级引导管理器时更希望从一张白纸开始。
 
-To start you'll need the following:
+开始之前，你需要准备以下物品：
 
-* 4GB USB Stick
+* 4GB 的 USB 启动盘
 
-* For USB larger than 16 GB to format in FAT32 use [Rufus method](#rufus-method)
+* 如果你要使用大于 16 GB 的 USB 设备并格式化为 FAT32，请使用 [Rufus 方法](#rufus-method)
 
 * [macrecovery.py](https://github.com/acidanthera/OpenCorePkg/releases)
-  * This will require [Python 3 installed](https://www.python.org/downloads/)
+  * 这需要[已安装 Python 3](https://www.python.org/downloads/)
 
-## Downloading macOS
+## 下载 macOS
 
-To grab legacy installers is super easy, first grab a copy of [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg/releases) and head to `/Utilities/macrecovery/`. Next, click next to the current folder path and type `cmd` to open a Command Prompt in the current directory:
+获取旧版安装器非常简单。首先下载一份 [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg/releases) 并进入 `/Utilities/macrecovery/`。接着点击当前文件夹路径右侧的空白处，输入 `cmd` 以在当前目录中打开命令提示符：
 
 ![](../images/installer-guide/windows-install-md/open-cmd-current-folder.gif)
 
-Now run one of the following depending on what version of macOS you want(Note these scripts rely on [Python 3](https://www.python.org/downloads/) support, please install if you haven't already):
+然后根据你想下载的 macOS 版本运行以下命令之一（注意这些脚本依赖 [Python 3](https://www.python.org/downloads/)，如果尚未安装请先安装）：
 
 ```sh
 # Lion (10.7):
@@ -66,11 +66,11 @@ py macrecovery.py -b Mac-226CB3C6A851A671 -m 00000000000000000 download
 py macrecovery.py -b Mac-937A206F2EE63C01 -m 00000000000000000 download
 ```
 
-* **macOS 12 and above note**: As recent macOS versions introduce changes to the USB stack, it is highly advisable that you map your USB ports (with USBToolBox) before installing macOS.
-  * <span style="color:red"> CAUTION: </span> With macOS 11.3 and newer, [XhciPortLimit is broken resulting in boot loops](https://github.com/dortania/bugtracker/issues/162).
-    * If you've already [mapped your USB ports](https://dortania.github.io/OpenCore-Post-Install/usb/) and disabled `XhciPortLimit`, you can boot macOS 11.3+ without issues.
+* **macOS 12 及以上版本注意**：由于近期 macOS 版本对 USB 协议栈做了改动，强烈建议在安装 macOS 之前完成 USB 端口映射（使用 USBToolBox）。
+  * <span style="color:red"> 注意： </span> 在 macOS 11.3 及更新版本中，[XhciPortLimit 已失效，会导致启动循环](https://github.com/dortania/bugtracker/issues/162)。
+    * 如果你已经[映射好 USB 端口](https://dortania.github.io/OpenCore-Post-Install/usb/)并禁用了 `XhciPortLimit`，就可以正常引导 macOS 11.3+。
 
-This will take some time, however once you're finished you should get either BaseSystem or RecoveryImage files:
+这需要花一些时间，完成后你应该会得到 BaseSystem 或 RecoveryImage 文件：
 
 ![](../images/installer-guide/windows-install-md/macrecovery-done.png)
 
@@ -78,77 +78,83 @@ This will take some time, however once you're finished you should get either Bas
 | :--- | :--- |
 |![](../images/installer-guide/windows-install-md/basesystem-example.png) | ![](../images/installer-guide/windows-install-md/macrecovery-after.jpg) |
 
-Now with our installer downloaded, we'll next want to format our USB.
+安装程序下载好之后，接下来我们要格式化 USB 盘。
 
-## Making the installer
+## 制作安装程序
 
-Here we'll be formatting our USB and adding macOS onto it, we have 3 options:
+这里我们要格式化 USB 并写入 macOS，共有 3 种方法：
 
-* [Disk Management method](#disk-management-method)
-  * GUI Based, simplest way
-  * Only UEFI systems are supported(ex. 2012+)
-* [Rufus method](#rufus-method)
-  * GUI Based, simplest way
-  * For larger USB drives(16GB+)
-* [diskpart method](#diskpart-method)
-  * Command line based, little more work
-  * Required for legacy systems(ie. non-UEFI, pre-2012)
+* [磁盘管理方法](#disk-management-method)
+  * 基于图形界面，最简单
+  * 仅支持 UEFI 系统（例如 2012 年以后的机器）
+* [Rufus 方法](#rufus-method)
+  * 基于图形界面，最简单
+  * 适用于较大的 USB 盘（16GB 以上）
+* [diskpart 方法](#diskpart-method)
+  * 基于命令行，稍微多几步
+  * 传统系统（即非 UEFI、2012 年以前的机器）必须使用
 
-### Disk Management method
+<a id="disk-management-method"></a>
 
-Simply open up Disk Management, and format your USB as FAT32:
+### 磁盘管理方法
 
-1. Right click the Start Button on your task bar and select Disk Management.
-2. You should see all of your partitions and disks. On the bottom half, you'll see your devices. Find your USB.
-3. You'll want to format the USB to have a FAT32 partition.
+直接打开磁盘管理（Disk Management），把你的 USB 盘格式化为 FAT32：
 
-* If you have multiple partitions on the USB, right click each partition and click Delete Volume for your USB (This will remove data, make sure you have backups and only remove partitions from your USB)
-  * Right click the unallocated space and create a new simple volume. Make sure it is FAT32 and at least a gigabyte or two big. Name it "EFI".
-* Otherwise, right click the partition on the USB and click Format and set it to FAT32.
+1. 右键点击任务栏上的开始按钮，选择“磁盘管理”。
+2. 你应该能看到所有的分区和磁盘。在下半部分会列出你的设备，找到你的 USB 盘。
+3. 你需要把 USB 盘格式化为带有 FAT32 分区。
+
+* 如果 USB 盘上有多个分区，请依次右键点击 USB 盘上的每个分区并选择“删除卷”（这会删除数据，请确保已备份，并且只删除 USB 盘上的分区）
+  * 右键点击未分配的空间，新建简单卷。确保选择 FAT32 且容量至少一两 GB，命名为“EFI”。
+* 否则，右键点击 USB 盘上的分区，选择“格式化”，设置为 FAT32。
 
 ![](../images/installer-guide/windows-install-md/DiskManagement.jpg)
 
-Next, go to the root of this USB drive and create a folder called `com.apple.recovery.boot`. Then move the downloaded BaseSystem or RecoveryImage files. Please ensure you copy over both the .dmg and .chunklist files to this folder:
+接下来，进入该 USB 盘的根目录，创建一个名为 `com.apple.recovery.boot` 的文件夹。然后把下载好的 BaseSystem 或 RecoveryImage 文件移入其中。请确保把 .dmg 和 .chunklist 两个文件都复制到这个文件夹：
 
 ![](../images/installer-guide/windows-install-md/com-recovery.png)
 
-Now grab OpenCorePkg you downloaded earlier and open it:
+现在取出你之前下载的 OpenCorePkg 并打开：
 
 ![](../images/installer-guide/windows-install-md/base-oc-folder.png)
 
-Here we see both IA32(32 Bit CPUs) and X64(64 Bit CPUs) folders, choose the one that's most appropriate to your hardware and open it. Next grab the EFI folder inside and place this on the root of the USB drive along side com.apple.recovery.boot. Once done it should look like this:
+这里可以看到 IA32（32 位 CPU）和 X64（64 位 CPU）两个文件夹，选择最适合你硬件的那个并打开。接着取出里面的 EFI 文件夹，放到 USB 盘根目录，与 com.apple.recovery.boot 并列。完成后应该长这样：
 
 ![](../images/installer-guide/windows-install-md/com-efi-done.png)
 
-### Rufus method
+<a id="rufus-method"></a>
 
-1. Download [Rufus](https://rufus.ie/)
-2. Set the BOOT selection as not bootable
-3. Set File System as Large FAT32
-4. Click Start
-5. Delete all file autorun in USB Drive partition
+### Rufus 方法
+
+1. 下载 [Rufus](https://rufus.ie/)
+2. 将“引导类型选择（BOOT）”设为不可引导
+3. 将文件系统设为 Large FAT32
+4. 点击“开始”
+5. 删除 USB 盘分区中所有的 autorun 文件
 
 ![](../images/installer-guide/windows-install-md/format-usb-rufus.png)
 
-Next, go to the root of this USB drive and create a folder called `com.apple.recovery.boot`. Then move the downloaded BaseSystem or RecoveryImage files. Please ensure you copy over both the .dmg and .chunklist files to this folder:
+接下来，进入该 USB 盘的根目录，创建一个名为 `com.apple.recovery.boot` 的文件夹。然后把下载好的 BaseSystem 或 RecoveryImage 文件移入其中。请确保把 .dmg 和 .chunklist 两个文件都复制到这个文件夹：
 
 ![](../images/installer-guide/windows-install-md/com-recovery.png)
 
-Now grab OpenCorePkg you downloaded earlier and open it:
+现在取出你之前下载的 OpenCorePkg 并打开：
 
 ![](../images/installer-guide/windows-install-md/base-oc-folder.png)
 
-Here we see both IA32(32 Bit CPUs) and X64(64 Bit CPUs) folders, choose the one that's most appropriate to your hardware and open it. Next grab the EFI folder inside and place this on the root of the USB drive along side com.apple.recovery.boot. Once done it should look like this:
+这里可以看到 IA32（32 位 CPU）和 X64（64 位 CPU）两个文件夹，选择最适合你硬件的那个并打开。接着取出里面的 EFI 文件夹，放到 USB 盘根目录，与 com.apple.recovery.boot 并列。完成后应该长这样：
 
 ![](../images/installer-guide/windows-install-md/com-efi-done.png)
 
-### diskpart method
+<a id="diskpart-method"></a>
 
-::: details diskpart method
+### diskpart 方法
 
-Press Windows + R and enter `diskpart`.
+::: details diskpart 方法
 
-Now run the following:
+按 Windows + R，输入 `diskpart`。
+
+然后运行以下命令：
 
 ```sh
 # List available disks
@@ -171,48 +177,48 @@ format fs=fat32 quick
 ASSIGN LETTER=E
 ```
 
-Next, go to the root of this USB drive and create a folder called `com.apple.recovery.boot`. Then move the downloaded BaseSystem or RecoveryImage files. Please ensure you copy over both the .dmg and .chunklist files to this folder:
+接下来，进入该 USB 盘的根目录，创建一个名为 `com.apple.recovery.boot` 的文件夹。然后把下载好的 BaseSystem 或 RecoveryImage 文件移入其中。请确保把 .dmg 和 .chunklist 两个文件都复制到这个文件夹：
 
 ![](../images/installer-guide/windows-install-md/com-recovery.png)
 
-Now grab OpenCorePkg you downloaded earlier and open it:
+现在取出你之前下载的 OpenCorePkg 并打开：
 
 ![](../images/installer-guide/windows-install-md/base-oc-folder.png)
 
-Here we see both IA32(32 Bit CPUs) and X64(64 Bit CPUs) folders, choose the one that's most appropriate to your hardware and open it. Next grab the EFI folder inside and place this on the root of the USB drive along side com.apple.recovery.boot. Once done it should look like this:
+这里可以看到 IA32（32 位 CPU）和 X64（64 位 CPU）两个文件夹，选择最适合你硬件的那个并打开。接着取出里面的 EFI 文件夹，放到 USB 盘根目录，与 com.apple.recovery.boot 并列。完成后应该长这样：
 
 ![](../images/installer-guide/windows-install-md/com-efi-done.png)
 
-::: details Legacy Install Setup
+::: details 旧版安装设置
 
-If your firmware does not support UEFI, see below instructions:
+如果你的固件不支持 UEFI，请参考以下说明：
 
-To start, you'll need the following:
+开始之前，你需要准备以下工具：
 
 * [7-Zip](https://www.7-zip.org)
 * [BOOTICE](https://www.majorgeeks.com/files/details/bootice_64_bit.html)
 * [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg/releases)
 
-Next, open up BOOTICE and ensure you've selected the right drive.
+接下来打开 BOOTICE，并确认已经选中了正确的驱动器。
 
 ![](../images/installer-guide/windows-install-md/bootice.png)
 
-Next, enter "Process MBR" then select "Restore MBR" and select the **boot0** file from `Utilities/LegacyBoot/` in OpenCorePkg:
+接着进入“Process MBR（处理主引导记录）”，选择“Restore MBR（恢复主引导记录）”，然后从 OpenCorePkg 的 `Utilities/LegacyBoot/` 中选择 **boot0** 文件：
 
-| Restore MBR | Restore boot0 file |
+| 恢复 MBR | 选择 boot0 文件 |
 | :--- | :--- |
 | ![](../images/installer-guide/windows-install-md/restore-mbr.png) | ![](../images/installer-guide/windows-install-md/restore-mbr-file.png) |
 
-Then head back to the main screen and select "Process PBR" then "Restore PBR". From here, choose the **boot1f32** file from `Utilities/LegacyBoot/` in OpenCorePkg:
+然后返回主界面，选择“Process PBR（处理分区引导记录）”，再选择“Restore PBR（恢复分区引导记录）”。在这里，从 OpenCorePkg 的 `Utilities/LegacyBoot/` 中选择 **boot1f32** 文件：
 
-| Restore PBR | Restore boot1f32 file |
+| 恢复 PBR | 选择 boot1f32 文件 |
 | :--- | :--- |
 | ![](../images/installer-guide/windows-install-md/restore-pbr.png) | ![](../images/installer-guide/windows-install-md/restore-pbr-file.png) |
 
-Once this is done, head back to your USB and do 1 final thing. Grab either the **bootx64**(64 Bit CPUs) or **bootia32**(32 Bit CPUs) file from `Utilities/LegacyBoot/` and place it on the root of your drive. **Rename this file to boot** to ensure DuetPkg can properly:
+完成之后，回到你的 USB 盘，做最后一件事：从 `Utilities/LegacyBoot/` 中取出 **bootx64**（64 位 CPU）或 **bootia32**（32 位 CPU）文件，放到驱动器根目录。**把该文件重命名为 boot**，以确保 DuetPkg 能正常工作：
 
 ![](../images/installer-guide/windows-install-md/final-boot-file.png)
 
 :::
 
-## Now with all this done, head to [Setting up the EFI](./opencore-efi.md) to finish up your work
+## 完成以上所有步骤后，前往 [设置 EFI](./opencore-efi.md) 完成你的工作

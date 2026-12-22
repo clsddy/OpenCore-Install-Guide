@@ -3,7 +3,7 @@ const {
 } = require('../package')
 
 module.exports = {
-    title: 'OpenCore Install Guide',
+    title: 'OpenCore 安装指南',
     head: [
         ['meta', {
             name: 'theme-color',
@@ -57,43 +57,43 @@ module.exports = {
         lastUpdated: true,
         repo: 'https://github.com/dortania/OpenCore-Install-Guide',
         editLinks: true,
-        editLinkText: 'Help us improve this page!',
+        editLinkText: '帮助我们改进本页！',
         logo: '/homepage.png',
         nav: [{
-            text: 'Dortania Guides',
+            text: 'Dortania 指南',
             items: [{
-                text: 'Home Site',
+                text: '主站',
                 link: 'https://dortania.github.io/'
             },
             {
-                text: 'Getting Started With ACPI',
+                text: 'ACPI 入门',
                 link: 'https://dortania.github.io/Getting-Started-With-ACPI/'
             },
             {
-                text: 'OpenCore Post-Install',
+                text: 'OpenCore 安装后配置',
                 link: 'https://dortania.github.io/OpenCore-Post-Install/'
             },
             {
-                text: 'OpenCore Multiboot',
+                text: 'OpenCore 多系统启动',
                 link: 'https://dortania.github.io/OpenCore-Multiboot/'
             },
             {
-                text: 'GPU Buyers Guide',
+                text: 'GPU 选购指南',
                 link: 'https://dortania.github.io/GPU-Buyers-Guide/'
             },
             {
-                text: 'Wireless Buyers Guide',
+                text: '无线网卡选购指南',
                 link: 'https://dortania.github.io/Wireless-Buyers-Guide/'
             },
             {
-                text: 'Anti Buyers Guide',
+                text: '避坑选购指南',
                 link: 'https://dortania.github.io/Anti-Hackintosh-Buyers-Guide/'
             },
             ]
         },
         ],
         sidebar: [{
-            title: 'Introduction',
+            title: '简介',
             collapsable: false,
             sidebarDepth: 1,
             children: [
@@ -105,11 +105,11 @@ module.exports = {
             ]
         },
         {
-            title: 'USB Creation',
+            title: '制作 USB 启动盘',
             collapsable: false,
             sidebarDepth: 2,
             children: [{
-                title: 'Creating the USB',
+                title: '创建 USB 启动盘',
                 collapsable: true,
                 path: '/installer-guide/',
                 sidebarDepth: 1,
@@ -121,15 +121,15 @@ module.exports = {
             },
                 '/installer-guide/opencore-efi',
                 'ktext',
-            ['https://dortania.github.io/Getting-Started-With-ACPI/', 'Getting started with ACPI'],
+            ['https://dortania.github.io/Getting-Started-With-ACPI/', 'ACPI 入门（英文站）'],
                 '/config.plist/',
             ]
         },
         {
-            title: 'Configs',
+            title: '配置',
             collapsable: false,
             children: [{
-                title: 'Intel Desktop config.plist',
+                title: 'Intel 台式机 config.plist',
                 collapsable: true,
                 sidebarDepth: 1,
                 children: [
@@ -145,7 +145,7 @@ module.exports = {
                 ]
             },
             {
-                title: 'Intel Laptop config.plist',
+                title: 'Intel 笔记本 config.plist',
                 collapsable: true,
                 sidebarDepth: 1,
                 children: [
@@ -156,8 +156,8 @@ module.exports = {
                     ['/config-laptop.plist/broadwell', 'Broadwell'],
                     ['/config-laptop.plist/skylake', 'Skylake'],
                     ['/config-laptop.plist/kaby-lake', 'Kaby Lake'],
-                    ['/config-laptop.plist/coffee-lake', 'Coffee Lake and Whiskey Lake'],
-                    ['/config-laptop.plist/coffee-lake-plus', 'Coffee Lake Plus and Comet Lake'],
+                    ['/config-laptop.plist/coffee-lake', 'Coffee Lake 与 Whiskey Lake'],
+                    ['/config-laptop.plist/coffee-lake-plus', 'Coffee Lake Plus 与 Comet Lake'],
                     ['/config-laptop.plist/icelake', 'Ice Lake'],
                 ]
             },
@@ -174,7 +174,7 @@ module.exports = {
                 ]
             },
             {
-                title: 'AMD Desktop config.plist',
+                title: 'AMD 台式机 config.plist',
                 collapsable: true,
                 sidebarDepth: 1,
                 children: [
@@ -182,11 +182,11 @@ module.exports = {
                     '/AMD/zen',
                 ]
             },
-            ['/config.plist/security', 'Apple Secure Boot']
+            ['/config.plist/security', 'Apple 安全启动']
             ]
         },
         {
-            title: 'Installation',
+            title: '安装',
             collapsable: false,
             children: [
                 '/installation/installation-process',
@@ -194,7 +194,7 @@ module.exports = {
             ]
         },
         {
-            title: 'Troubleshooting',
+            title: '故障排查',
             collapsable: false,
             children: [
                 '/troubleshooting/troubleshooting',
@@ -216,83 +216,83 @@ module.exports = {
             ]
         },
         {
-            title: 'Post Install',
+            title: '安装后配置',
             collapsable: false,
             children: [
-                ['https://dortania.github.io/OpenCore-Post-Install/', 'Post-Install'],
+                ['https://dortania.github.io/OpenCore-Post-Install/', '安装后配置'],
                 {
-                    title: 'Universal',
+                    title: '通用',
                     collapsable: true,
                     sidebarDepth: 1,
                     children: [
-                        ['https://dortania.github.io/OpenCore-Post-Install/universal/security', 'Security and FileVault'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/universal/audio', 'Fixing Audio'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/universal/oc2hdd', 'Booting without USB'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/universal/update', 'Updating OpenCore, kexts and macOS'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/universal/drm', 'Fixing DRM'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/universal/iservices', 'Fixing iServices'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/universal/pm', 'Fixing Power Management'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/universal/sleep', 'Fixing Sleep'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/usb/', 'Fixing USB'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/universal/security', '安全与 FileVault'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/universal/audio', '修复音频'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/universal/oc2hdd', '无需 USB 启动'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/universal/update', '更新 OpenCore、kext 和 macOS'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/universal/drm', '修复 DRM'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/universal/iservices', '修复 iServices'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/universal/pm', '修复电源管理'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/universal/sleep', '修复睡眠'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/usb/', '修复 USB'],
                     ]
                 },
                 {
-                    title: 'Laptop Specifics',
+                    title: '笔记本专属',
                     collapsable: true,
                     children: [
-                        ['https://dortania.github.io/OpenCore-Post-Install/laptop-specific/battery', 'Fixing Battery Read-outs'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/laptop-specific/battery', '修复电池读数'],
 
                     ]
                 },
                 {
-                    title: 'Cosmetics',
+                    title: '外观与显示',
                     collapsable: true,
                     children: [
-                        ['https://dortania.github.io/OpenCore-Post-Install/cosmetic/verbose', 'Fixing Resolution and Verbose'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/cosmetic/gui', 'Add GUI and Boot-chime'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/cosmetic/verbose', '修复分辨率与啰嗦模式'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/cosmetic/gui', '添加图形界面与开机提示音'],
                     ]
                 },
                 {
-                    title: 'Multiboot',
+                    title: '多系统启动',
                     collapsable: true,
                     children: [
                         ['https://dortania.github.io/OpenCore-Multiboot/', 'OpenCore Multiboot'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/multiboot/bootstrap', 'Setting up LauncherOption'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/multiboot/bootcamp', 'Installing BootCamp'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/multiboot/bootstrap', '设置 LauncherOption'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/multiboot/bootcamp', '安装 Boot Camp'],
                     ]
                 },
                 {
-                    title: 'Miscellaneous',
+                    title: '杂项',
                     collapsable: true,
                     children: [
-                        ['https://dortania.github.io/OpenCore-Post-Install/misc/rtc', 'Fixing RTC'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/misc/msr-lock', 'Fixing CFG Lock'],
-                        ['https://dortania.github.io/OpenCore-Post-Install/misc/nvram', 'Emulated NVRAM'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/misc/rtc', '修复 RTC'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/misc/msr-lock', '修复 CFG Lock'],
+                        ['https://dortania.github.io/OpenCore-Post-Install/misc/nvram', '模拟 NVRAM'],
                     ]
                 },
             ]
         },
         {
-            title: 'Extras',
+            title: '其他专题',
             collapsable: false,
             sidebarDepth: 2,
             children: [
                 '/extras/kaslr-fix',
                 '/extras/spoof',
-                ['https://github.com/dortania/OpenCore-Install-Guide/tree/master/clover-conversion', 'Clover Conversion'],
+                ['https://github.com/dortania/OpenCore-Install-Guide/tree/master/clover-conversion', 'Clover 迁移'],
                 '/extras/smbios-support.md',
                 
             ]
         },
         {
-            title: 'OS Specific',
+            title: '特定 macOS 版本',
             collapsable: false,
             children: [
                 '/extras/tahoe',
             ]
         },
         {
-            title: 'Misc',
+            title: '杂项',
             collapsable: false,
             children: [
                 'CONTRIBUTING',
@@ -303,7 +303,6 @@ module.exports = {
     },
     plugins: [
         '@vuepress/back-to-top',
-        'vuepress-plugin-smooth-scroll',
         'vuepress-plugin-fulltext-search',
         ['@vuepress/medium-zoom',
             {

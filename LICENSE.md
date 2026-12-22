@@ -1,22 +1,22 @@
-# Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+# 署名-非商业性使用-相同方式共享 4.0 国际（CC BY-NC-SA 4.0）
 
-Note: This is a human-readable version, to find the full license see here: [Legal Code](LICENSE-FULL.txt)
+注意：这是面向人类阅读的版本，完整许可证请见：[法律文本](LICENSE-FULL.txt)
 
-**You are free to:**
+**你可以自由地：**
 
-* Share — copy and redistribute the material in any medium or format
-* Adapt — remix, transform, and build upon the material
+* 共享 — 以任何媒介或格式复制并重新分发本材料
+* 演绎 — 混合、转换并基于本材料进行创作
 
-The licensor cannot revoke these freedoms as long as you follow the license terms.
+只要遵守许可证条款，许可方就无法撤销这些自由。
 
-**Under the following terms:**
+**但须遵守下列条款：**
 
-* Attribution — You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use.
-* NonCommercial — You may not use the material for commercial purposes.
-* ShareAlike — If you remix, transform, or build upon the material, you must distribute your contributions under the same license as the original.
-* No additional restrictions — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
+* 署名 — 你必须给予适当的署名，提供许可证链接，并说明是否作了修改。你可以以任何合理方式进行署名，但不得以任何方式暗示许可方认可你或你的使用行为。
+* 非商业性使用 — 你不得将本材料用于商业目的。
+* 相同方式共享 — 如果你混合、转换或基于本材料进行创作，你必须以与原作品相同的许可证分发你的贡献。
+* 不得增加额外限制 — 你不得使用法律条款或技术措施来合法限制他人行使许可证所允许的任何行为。
 
-**Notices:**
+**声明：**
 
-* You do not have to comply with the license for elements of the material in the public domain or where your use is permitted by an applicable exception or limitation.
-* No warranties are given. The license may not give you all of the permissions necessary for your intended use. For example, other rights such as publicity, privacy, or moral rights may limit how you use the material.
+* 对于属于公有领域的材料元素，或者你的使用行为属于适用的例外或限制范围时，你不必遵守本许可证。
+* 本材料不作任何担保。本许可证未必授予你预期用途所需的一切许可。例如，公开权、隐私权或精神权利等其他权利可能会限制你使用本材料的方式。

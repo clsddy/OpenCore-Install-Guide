@@ -2,21 +2,21 @@
 search: false
 ---
 
-# Converting common Kernel and Kext patches
+# 转换常见的内核与 kext 补丁
 
-## Manually converting a patch
+## 手动转换补丁
 
-When converting a kernel/kext patch into one for OpenCore, you'll need to remember a few things
+将内核/kext 补丁转换为 OpenCore 版本时，需要记住以下几点
 
-* `InfoPlistPatch` has no feature parity
-* `MatchOS` is replaced with `MinKernel` and `MaxKernel`
-* Both kernel and kext patches go under `Kernel -> Patch`, and you use `Identifier` to say whether it's the kernel or a specific kext you want to patch
+* `InfoPlistPatch` 没有对应的同功能选项
+* `MatchOS` 被 `MinKernel` 和 `MaxKernel` 取代
+* 内核补丁和 kext 补丁都放在 `Kernel -> Patch` 下，通过 `Identifier` 指定你要修补的是内核还是某个具体的 kext
 
-Now lets look at this example:
+现在来看这个例子：
 
-**KernelToPatch**:
+**KernelToPatch**：
 
-| Key | Type | Value |
+| 键 | 类型 | 值 |
 | :--- | :--- | :--- |
 | Comment | String | cpuid_set_cpufamily - force CPUFAMILY_INTEL_PENRYN |
 | Disabled | Boolean | False |
@@ -25,22 +25,22 @@ Now lets look at this example:
 | Find | Data | `31db803d4869980006755c` |
 | Replace | Data | `bbbc4fea78e95d00000090` |
 
-So to convert this patch, see below:
+要转换这个补丁，请看下面：
 
-* `Comment`: Available both on Clover and OpenCore
-* `Disabled`: OpenCore uses `Enabled` instead
-* `MatchBuild`: OpenCore uses `MinKernel` and `MaxKernel`, see below for more info
-* `MatchOS`: OpenCore uses `MinKernel` and `MaxKernel`, see below for more info
-* `Find`: Available both on Clover and OpenCore
-* `Replace`: Available both on Clover and OpenCore
-* `MaskFind`: OpenCore uses `Mask` instead
-* `MaskReplace`: Available both on Clover and OpenCore
+* `Comment`：Clover 和 OpenCore 都有
+* `Disabled`：OpenCore 改用 `Enabled`
+* `MatchBuild`：OpenCore 使用 `MinKernel` 和 `MaxKernel`，详见下文
+* `MatchOS`：OpenCore 使用 `MinKernel` 和 `MaxKernel`，详见下文
+* `Find`：Clover 和 OpenCore 都有
+* `Replace`：Clover 和 OpenCore 都有
+* `MaskFind`：OpenCore 改用 `Mask`
+* `MaskReplace`：Clover 和 OpenCore 都有
 
-So the above patch would become:
+因此上面的补丁会变成：
 
-**Kernel -> Patch**:
+**Kernel -> Patch**：
 
-| Key | Type | Value |
+| 键 | 类型 | 值 |
 | :--- | :--- | :--- |
 | Comment | String | cpuid_set_cpufamily - force CPUFAMILY_INTEL_PENRYN |
 | Enabled | Boolean | True |
@@ -55,30 +55,30 @@ So the above patch would become:
 | Mask | Data | |
 | ReplaceMask | Data | |
 
-For Min and MaxKernel, we can use the below as for info, so 18G95 has the kernel version `18.7.0` and 18G103 has `18.7.0`(both being the same kernel):
+关于 MinKernel 和 MaxKernel，可以参考下面的资料：18G95 的内核版本是 `18.7.0`，18G103 的内核版本也是 `18.7.0`（两者是同一个内核）：
 
-* [macOS Mojave: Release history](https://en.wikipedia.org/wiki/MacOS_Mojave#Release_history)
+* [macOS Mojave：版本发布历史（Release history）](https://en.wikipedia.org/wiki/MacOS_Mojave#Release_history)
 
-For Identifier, you'll either define `kernel` or the kext you want to patch(ie. `com.apple.iokit.IOGraphicsFamily` )
+关于 Identifier，你要么填 `kernel`，要么填你想修补的 kext（例如 `com.apple.iokit.IOGraphicsFamily`）
 
-Regarding Limit, Count and Skip, they are set to `0` so they apply to all instances. `Mask` and `ReplaceMask` can be left as blank as Clover doesn't support masking(until very recently but won't be covered here).
+关于 Limit、Count 和 Skip，它们都设为 `0`，这样会应用到所有实例。`Mask` 和 `ReplaceMask` 可以留空，因为 Clover 不支持掩码（直到最近才支持，但这里不涉及）。
 
-## Common patches in OpenCore and co
+## OpenCore 及其生态中已内置的常见补丁
 
-Little section mentioning common Kernel and Kexts patches that have been absorbed into OpenCore or other kexts. This list is not complete so any that may have been forgotten can be mentioned by opening a new [issue](https://github.com/khronokernel/OpenCore-Vanilla-Desktop-Guide/issues). Any help is much appreciated
+这一小节列出一些已经被 OpenCore 或其他 kext 吸收的常见内核与 kext 补丁。这个列表并不完整，如果你发现遗漏的，可以通过新建 [issue](https://github.com/khronokernel/OpenCore-Vanilla-Desktop-Guide/issues) 提出。非常感谢任何帮助
 
-### Kernel Patches
+### 内核补丁
 
-For a full list of patches OpenCore supports, see [/Library/OcAppleKernelLib/CommonPatches.c](https://github.com/acidanthera/OpenCorePkg/blob/master/Library/OcAppleKernelLib/CommonPatches.c)
+OpenCore 支持的完整补丁列表请见 [/Library/OcAppleKernelLib/CommonPatches.c](https://github.com/acidanthera/OpenCorePkg/blob/master/Library/OcAppleKernelLib/CommonPatches.c)
 
-**General Patches**:
+**通用补丁**：
 
 * `MSR 0xE2 _xcpm_idle instant reboot` (c) Pike R. Alpha
   * `Kernel -> Quirks -> AppleXcpmCfgLock`
 
-**HEDT Specific Patches**:
+**HEDT 专用补丁**：
 
-All of the following patches are inside the `Kernel -> Quirk -> AppleXcpmExtraMsrs`
+以下所有补丁都包含在 `Kernel -> Quirk -> AppleXcpmExtraMsrs` 中
 
 * `_xcpm_bootstrap` © Pike R. Alpha
 * `xcpm_pkg_scope_msrs` © Pike R. Alpha
@@ -89,7 +89,7 @@ All of the following patches are inside the `Kernel -> Quirk -> AppleXcpmExtraMs
 * xcpm MSR Patch 1 and 2 @Pike R. Alpha
 * `/0x82D390/MSR_PP0_POLICY 0x63a xcpm support` patch 1 and 2 Pike R. Alpha
 
-### Kext Patches
+### Kext 补丁
 
 * `Disable Panic Kext logging`
   * `Kernel -> Quirks -> PanicNoKextDump`
@@ -108,5 +108,5 @@ All of the following patches are inside the `Kernel -> Quirk -> AppleXcpmExtraMs
 * AppleHDA Patch
   * [AppleALC](https://github.com/acidanthera/AppleALC/releases)
 * IONVMe Patches
-  * Not required anymore on High Sierra and newer
-  * For power management on Mojave and newer: [NVMeFix](https://github.com/acidanthera/NVMeFix/releases)
+  * 在 High Sierra 及更新版本上已不再需要
+  * 如需 Mojave 及更新版本的电源管理功能：[NVMeFix](https://github.com/acidanthera/NVMeFix/releases)

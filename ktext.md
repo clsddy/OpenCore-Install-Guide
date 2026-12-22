@@ -1,214 +1,216 @@
-# Gathering files
+# 收集文件
 
-This section is for gathering miscellaneous files for booting macOS, we do expect you to know your hardware well before starting and hopefully made a Hackintosh before as we won't be deep diving in here.
+本节用于收集引导 macOS 所需的各种杂项文件。我们希望你开始之前已经充分了解自己的硬件，最好之前已经组装过黑苹果（Hackintosh），因为这里不会深入讲解底层细节。
 
-> What's the best way to figure out if my hardware is supported?
+> 判断我的硬件是否受支持，最好的方法是什么？
 
-See the [**Hardware Limitations page**](macos-limits.md) for some better insight into what macOS requires to boot, hardware support between Clover and OpenCore are quite similar.
+请参阅 [**硬件限制页面（Hardware Limitations page）**](macos-limits.md)，里面有关于 macOS 启动要求的更详细说明。Clover 与 OpenCore 之间的硬件支持情况相当接近。
 
-> What are some ways to figure out what hardware I have?
+> 有哪些方法可以查明我手上是什么硬件？
 
-See the page before: [Finding your hardware](./find-hardware.md)
+请看前一页：[识别你的硬件（Finding your hardware）](./find-hardware.md)
 
 [[toc]]
 
-## Firmware Drivers
+## 固件驱动
 
-Firmware drivers are drivers used by OpenCore in the UEFI environment. They're mainly required to boot a machine, either by extending OpenCore's patching ability or showing you different types of drives in the OpenCore picker(ie. HFS drives).
+固件驱动是 OpenCore 在 UEFI 环境中使用的驱动。它们主要是启动机器所必需的，要么用于扩展 OpenCore 的补丁能力，要么用于在 OpenCore 启动选择器中显示不同类型的驱动器（例如 HFS 驱动器）。
 
-* **Location Note**: These files **must** be placed under `EFI/OC/Drivers/`
+* **位置说明**：这些文件**必须**放在 `EFI/OC/Drivers/` 下
 
-### Universal
+### 通用驱动
 
-::: tip Required Drivers
+::: tip 必需的驱动
 
-For the majority of systems, you'll only need 2 `.efi` drivers to get up and running:
+对大多数系统来说，只需要 2 个 `.efi` 驱动即可正常运行：
 
-* [HfsPlus.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/HfsPlus.efi)(<span style="color:red">Required</span>)
-  * Needed for seeing HFS volumes(ie. macOS Installers and Recovery partitions/images). **Do not mix other HFS drivers**
-  * For Sandy Bridge and older(as well as low end Ivy Bridge(i3 and Celerons), see the legacy section below
-* [OpenRuntime.efi](https://github.com/acidanthera/OpenCorePkg/releases)(<span style="color:red">Required</span>)
-  * Replacement for [AptioMemoryFix.efi](https://github.com/acidanthera/AptioFixPkg), used as an extension for OpenCore to help with patching boot.efi for NVRAM fixes and better memory management.
-  * Reminder this was bundled in OpenCorePkg we downloaded earlier
+* [HfsPlus.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/HfsPlus.efi)(<span style="color:red">必需</span>)
+  * 用于识别 HFS 卷（例如 macOS 安装镜像和恢复分区/映像）。**不要混用其他 HFS 驱动**
+  * Sandy Bridge 及更早平台（以及低端 Ivy Bridge，即 i3 和 Celeron）请参阅下面的旧平台部分
+* [OpenRuntime.efi](https://github.com/acidanthera/OpenCorePkg/releases)(<span style="color:red">必需</span>)
+  * [AptioMemoryFix.efi](https://github.com/acidanthera/AptioFixPkg) 的替代品，作为 OpenCore 的扩展，帮助修补 boot.efi 以实现 NVRAM 修复和更好的内存管理。
+  * 提醒：它已经包含在我们之前下载的 OpenCorePkg 中
 
 :::
 
-### Legacy users
+### 旧平台用户
 
-In addition to the above, if your hardware doesn't support UEFI(2011 and older era) then you'll need the following. Pay close attention to each entry as you may not need all 4:
+除了上面的内容，如果你的硬件不支持 UEFI（2011 年及更早的平台），还需要以下驱动。请仔细看每一项，因为你可能并不需要全部 4 个：
 
 * [OpenUsbKbDxe.efi](https://github.com/acidanthera/OpenCorePkg/releases)
-  * Used for OpenCore picker on **legacy systems running DuetPkg**, [not recommended and even harmful on UEFI(Ivy Bridge and newer)](https://applelife.ru/threads/opencore-obsuzhdenie-i-ustanovka.2944066/page-176#post-856653)
+  * 用于**运行 DuetPkg 的旧系统**上的 OpenCore 启动选择器，[在 UEFI（Ivy Bridge 及更新平台）上不推荐使用，甚至有害](https://applelife.ru/threads/opencore-obsuzhdenie-i-ustanovka.2944066/page-176#post-856653)
 * [HfsPlusLegacy.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/HfsPlusLegacy.efi)
-  * Legacy variant of HfsPlus, used for systems that lack RDRAND instruction support. This is generally seen on Sandy Bridge and older(as well as low end Ivy Bridge(i3 and Celerons))
-  * Don't mix this with HfsPlus.efi, choose one or the other depending on your hardware
+  * HfsPlus 的旧平台版本，用于缺少 RDRAND 指令支持的设备。常见于 Sandy Bridge 及更早平台（以及低端 Ivy Bridge，即 i3 和 Celeron）
+  * 不要与 HfsPlus.efi 混用，根据你的硬件二选一
 * [OpenPartitionDxe](https://github.com/acidanthera/OpenCorePkg/releases)
-  * Required to boot recovery on OS X 10.7 through 10.9
-    * This file is bundled with OpenCorePkg under EFI/OC/Drivers
-    * Note: OpenDuet users(ie. without UEFI) will have this driver built-in, not requiring it
-  * Not required for OS X 10.10, Yosemite and newer
+  * 在 OS X 10.7 到 10.9 上引导恢复模式所必需
+    * 该文件已包含在 OpenCorePkg 的 EFI/OC/Drivers 下
+    * 注意：OpenDuet 用户（即没有 UEFI 的平台）已内置此驱动，无需另外添加
+  * OS X 10.10 Yosemite 及更新版本不需要
 
-These files will go in your Drivers folder in your EFI
+这些文件将放入你 EFI 分区中的 Drivers 文件夹
 
-::: details 32-Bit specifics
+::: details 32 位系统专用
 
-For those with 32-Bit CPUs, you'll want to grab these drivers as well
+如果你使用的是 32 位 CPU，还需要额外获取这些驱动
 
 * [HfsPlus32](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/HfsPlus32.efi)
-  * Alternative to HfsPlusLegacy but for 32-bit CPUs, don't mix this with other HFS .efi drivers
+  * HfsPlusLegacy 的替代品，但面向 32 位 CPU，不要与其他 HFS .efi 驱动混用
 
 :::
 
-## Kexts
+## Kext
 
-A kext is a **k**ernel **ext**ension, you can think of this as a driver for macOS, these files will go into the Kexts folder in your EFI.
+kext 即**内**核**扩**展（**k**ernel **ext**ension），你可以把它理解为 macOS 的驱动程序；这些文件将放入你 EFI 分区中的 Kexts 文件夹。
 
-* **Windows and Linux note**: Kexts will look like normal folders in your OS, **double check** that the folder you are installing has a .kext extension visible(and do not add one manually if it's missing).
-  * If any kext also includes a `.dSYM` file, you can simply delete it. They're only for debugging purposes.
-* **Location Note**: These files **must** be placed under `EFI/OC/Kexts/`.
+* **Windows 和 Linux 注意事项**：在你用的系统里 kext 看起来就是普通文件夹，**请务必确认**你要安装的文件夹带有可见的 .kext 扩展名（如果原本没有，不要手动添加）。
+  * 如果某个 kext 还附带 `.dSYM` 文件，直接删除即可，它只用于调试。
+* **位置说明**：这些文件**必须**放在 `EFI/OC/Kexts/` 下。
 
-Most kexts listed below can be found **pre-compiled** in the [build repo](http://dortania.github.io/builds/). Kexts here are compiled each time there's a new commit.
+下面列出的大多数 kext 都可以在 [构建仓库（build repo）](http://dortania.github.io/builds/) 中找到**预编译版本**。每次有新提交时，这里的 kext 都会重新编译。
 
-### Must haves
+### 必备 kext
 
-::: tip Required Kexts
+::: tip 必需的 kext
 
-Without the below 2, no system is bootable:
+没有下面这 2 个 kext，任何系统都无法启动：
 
-* [Lilu](https://github.com/acidanthera/Lilu/releases)(<span style="color:red">Required</span>)
-  * A kext to patch many processes, required for AppleALC, WhateverGreen, VirtualSMC and many other kexts. Without Lilu, they will not work.
-  * Note that while Lilu supports as early as Mac OS X 10.4, many plugins only work on newer versions.
-* [VirtualSMC](https://github.com/acidanthera/VirtualSMC/releases)(<span style="color:red">Required</span>)
-  * Emulates the SMC chip found on real macs, without this macOS will not boot
-  * Requires Mac OS X 10.4 or newer
+* [Lilu](https://github.com/acidanthera/Lilu/releases)(<span style="color:red">必需</span>)
+  * 一个用于修补许多进程的 kext，是 AppleALC、WhateverGreen、VirtualSMC 及许多其他 kext 的前置依赖。没有 Lilu，它们将无法工作。
+  * 注意：虽然 Lilu 支持到 Mac OS X 10.4，但很多插件只能在较新的版本上工作。
+* [VirtualSMC](https://github.com/acidanthera/VirtualSMC/releases)(<span style="color:red">必需</span>)
+  * 模拟真机 Mac 上的 SMC 芯片，没有它 macOS 将无法启动
+  * 需要 Mac OS X 10.4 或更新版本
 
 :::
 
-### VirtualSMC Plugins
+### VirtualSMC 插件
 
-The below plugins are not required to boot, and merely add extra functionality to the system like hardware monitoring. Unless otherwise specified, these plugins come with VirtualSMC
+以下插件不是启动所必需的，只是为系统增加硬件监控等额外功能。除非另有说明，这些插件都随 VirtualSMC 一起提供。
 
 ::: tip
 
-While VirtualSMC supports 10.4, plugins may require newer versions.
+虽然 VirtualSMC 支持 10.4，但插件可能需要更新的系统版本。
 
 :::
 
 * SMCProcessor.kext
-  * Used for monitoring Intel CPU temperature
-  * Not for AMD CPU based systems
-  * Requires Mac OS X 10.7 or newer
+  * 用于监控 Intel CPU 温度
+  * 不适用于基于 AMD CPU 的系统
+  * 需要 Mac OS X 10.7 或更新版本
 * [SMCAMDProcessor](https://github.com/trulyspinach/SMCAMDProcessor)
-  * Used for monitoring CPU temperature on AMD Zen-based systems
-  * **Under active development, potentially unstable**
-  * Requires AMDRyzenCPUPowerManagement (see [AMD CPU Specific Kexts](ktext.md#amd-cpu-specific-kexts))
-  * Requires macOS 10.13 or newer
+  * 用于在基于 AMD Zen 的系统上监控 CPU 温度
+  * **正在积极开发中，可能不稳定**
+  * 需要 AMDRyzenCPUPowerManagement（见 [AMD CPU 专用 kext](ktext.md#amd-cpu-specific-kexts)）
+  * 需要 macOS 10.13 或更新版本
 * [SMCRadeonSensors](https://github.com/ChefKissInc/SMCRadeonSensors)
-  * Used for monitoring GPU temperature on AMD GPU systems
-  * Requires macOS 10.14 or newer
+  * 用于在 AMD GPU 系统上监控 GPU 温度
+  * 需要 macOS 10.14 或更新版本
 * SMCSuperIO.kext
-  * Used for monitoring fan speed
-  * Not for AMD CPU based systems
-  * Requires Mac OS X 10.6 or newer
+  * 用于监控风扇转速
+  * 不适用于基于 AMD CPU 的系统
+  * 需要 Mac OS X 10.6 或更新版本
 * SMCLightSensor.kext
-  * Used for the ambient light sensor on laptops
-  * **Do not use if you don't have an ambient light sensor (ie. desktops), can cause issues otherwise**
-  * Requires Mac OS X 10.6 or newer
+  * 用于笔记本上的环境光传感器
+  * **如果没有环境光传感器（例如台式机）请不要使用，否则可能引发问题**
+  * 需要 Mac OS X 10.6 或更新版本
 * SMCBatteryManager.kext
-  * Used for measuring battery readouts on laptops
-  * **Do not use on desktops**
-  * Requires Mac OS X 10.4 or newer
+  * 用于读取笔记本的电池信息
+  * **不要在台式机上使用**
+  * 需要 Mac OS X 10.4 或更新版本
 * SMCDellSensors.kext
-  * Allows for finer monitoring and control of the fans on Dell machines supporting System Management Mode (SMM)
-  * **Do not use if you do not have a supported Dell machine**, mainly Dell laptops can benefit from this kext
-  * Requires Mac OS X 10.7 or newer
+  * 允许对支持系统管理模式（SMM）的戴尔机器上的风扇进行更精细的监控和控制
+  * **如果你没有受支持的戴尔机器，请不要使用**，主要是戴尔笔记本能从中受益
+  * 需要 Mac OS X 10.7 或更新版本
 
-### Graphics
+### 显卡
 
-* [WhateverGreen](https://github.com/acidanthera/WhateverGreen/releases)(<span style="color:red">Required</span>)
-  * Used for graphics patching, DRM fixes, board ID checks, framebuffer fixes, etc; all GPUs benefit from this kext.
-  * Note the SSDT-PNLF.dsl file included is only required for laptops and AIOs, see [Getting started with ACPI](https://dortania.github.io/Getting-Started-With-ACPI/) for more info
-  * Requires Mac OS X 10.6 or newer
+* [WhateverGreen](https://github.com/acidanthera/WhateverGreen/releases)(<span style="color:red">必需</span>)
+  * 用于显卡修补、DRM 修复、板卡 ID 检查、帧缓冲（Framebuffer）修复等；所有 GPU 都能从该 kext 中受益。
+  * 注意附带的 SSDT-PNLF.dsl 文件仅笔记本和一体机（AIO）需要，更多信息见 [ACPI 入门（Getting started with ACPI）](https://dortania.github.io/Getting-Started-With-ACPI/)
+  * 需要 Mac OS X 10.6 或更新版本
 
-### Audio
+### 音频
 
 * [AppleALC](https://github.com/acidanthera/AppleALC/releases)
-  * Used for AppleHDA patching, allowing support for the majority of on-board sound controllers
-  * AppleALCU.kext is a pared down version of AppleALC that only supports digital audio - but you can still use AppleALC.kext on digital audio-only systems
-  * AMD 15h/16h may have issues with AppleALC and Ryzen/Threadripper systems rarely have mic support
-  * Requires OS X 10.4 or newer
-  
-::: details Legacy Audio Kext
+  * 用于修补 AppleHDA，支持绝大多数板载声卡控制器
+  * AppleALCU.kext 是 AppleALC 的精简版本，仅支持数字音频——但在只有数字音频的系统上依然可以使用 AppleALC.kext
+  * AMD 15h/16h 使用 AppleALC 可能有问题，Ryzen/Threadripper 系统则很少能支持麦克风
+  * 需要 OS X 10.4 或更新版本
 
-For those who plan to boot 10.7 and older may want to opt for these kexts instead:
+::: details 旧版音频 kext
+
+如果你打算引导 10.7 及更旧版本，可以考虑改用这些 kext：
 
 * [VoodooHDA](https://sourceforge.net/projects/voodoohda/)
-  * Requires OS X 10.6 or newer
-  
+  * 需要 OS X 10.6 或更新版本
+
 * [VoodooHDA-FAT](https://github.com/khronokernel/Legacy-Kexts/blob/master/FAT/Zip/VoodooHDA.kext.zip)
-  * Similar to the above, however supports 32 and 64-Bit kernels so perfect for OS X 10.4-5 booting and 32-Bit CPUs
+  * 与上面类似，但支持 32 位和 64 位内核，非常适合引导 OS X 10.4-5 以及 32 位 CPU
 
 :::
 
-### Ethernet
+<a id="ethernet"></a>
 
-Here we're going to assume you know what ethernet card your system has, reminder that product spec pages will most likely list the type of network card.
+### 有线网卡（Ethernet）
+
+这里我们假设你知道自己的系统用的是什么有线网卡；提醒一下，产品规格页面通常都会列出网卡型号。
 
 * [IntelMausi](https://github.com/acidanthera/IntelMausi/releases)
-  * Required for the majority of Intel NICs, chipsets that are based off of I211 will need the SmallTreeIntel82576 kext
-  * Intel's 82578, 82579, I217, I218 and I219 NICs are officially supported
-  * Requires OS X 10.9 or newer, 10.6-10.8 users can use IntelSnowMausi instead for older OSes
-  * VT-d users and Rocket Lake+ boards running I219 NICs can use [Mieze's fork](https://github.com/Mieze/IntelMausiEthernet/releases)
+  * 大多数 Intel 网卡需要此驱动，基于 I211 的网卡则需要 SmallTreeIntel82576 kext
+  * 官方支持 Intel 的 82578、82579、I217、I218 和 I219 网卡
+  * 需要 OS X 10.9 或更新版本，10.6-10.8 的用户在旧系统上可以改用 IntelSnowMausi
+  * 启用 VT-d 的用户以及搭载 I219 网卡的 Rocket Lake 及更新主板，可以使用 [Mieze 的 fork](https://github.com/Mieze/IntelMausiEthernet/releases)
 * [AppleIGB](https://github.com/donatengit/AppleIGB/releases)
-  * Required for I211 NICs running on macOS Monterey and above
-  * Might have instability issues on some NICs, recommended to stay on Big Sur and use SmallTree
-  * Required for most AMD boards running Intel NICs
-  * Requires macOS 12 and above
+  * 在 macOS Monterey 及更高版本上运行 I211 网卡时需要
+  * 在某些网卡上可能不稳定，建议停留在 Big Sur 并继续使用 SmallTree
+  * 大多数使用 Intel 网卡的 AMD 主板都需要
+  * 需要 macOS 12 及更高版本
 * [SmallTreeIntel82576](https://github.com/khronokernel/SmallTree-I211-AT-patch/releases)
-  * Required for I211 NICs running on macOS versions up to Big Sur, based off of the SmallTree kext but patched to support I211 (doesn't work on macOS 12 [Monterey](./extras/monterey.md#ethernet) or above)
-  * Required for most AMD boards running Intel NICs
-  * Requires OS X 10.9-12(v1.0.6), macOS 10.13-14(v1.2.5), macOS 10.15+(v1.3.0)
+  * 在最高到 Big Sur 的 macOS 版本上运行 I211 网卡时需要，基于 SmallTree kext 修改以支持 I211（在 macOS 12 [Monterey](./extras/monterey.md#ethernet) 及更高版本上无法工作）
+  * 大多数使用 Intel 网卡的 AMD 主板都需要
+  * 需要 OS X 10.9-12（v1.0.6）、macOS 10.13-14（v1.2.5）、macOS 10.15+（v1.3.0）
 * [AtherosE2200Ethernet](https://github.com/Mieze/AtherosE2200Ethernet/releases)
-  * Required for Atheros and Killer NICs
-  * Requires OS X 10.8 or newer
-  * Note: Atheros Killer E2500 models are actually Realtek based, for these systems please use [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X/releases) instead
+  * Atheros 和 Killer 网卡需要
+  * 需要 OS X 10.8 或更新版本
+  * 注意：Atheros Killer E2500 型号实际上是基于 Realtek 的，这类系统请改用 [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X/releases)
 * [RealtekRTL8111](https://github.com/Mieze/RTL8111_driver_for_OS_X/releases)
-  * For Realtek's Gigabit Ethernet
-  * Requires OS X 10.8 and up for versions v2.2.0 and below, macOS 10.12 and up for version v2.2.2, macOS 10.14 and up for versions v2.3.0 and up
-  * **NOTE:** Sometimes the latest version of the kext might not work properly with your Ethernet. If you see this issue, try older versions.
+  * 适用于 Realtek 的千兆以太网
+  * v2.2.0 及以下版本需要 OS X 10.8 及以上，v2.2.2 版本需要 macOS 10.12 及以上，v2.3.0 及以上版本需要 macOS 10.14 及以上
+  * **注意：** 有时最新版本的 kext 可能与你的有线网卡配合不好。如果遇到这种情况，请尝试旧版本。
 * [RTL812xLucy](https://github.com/Mieze/RTL812xLucy/releases)
-  * For Realtek's 2.5 and 5Gb Ethernet NICs
-  * Requires macOS 10.15 or newer
-  * **NOTE:** If the kext doesn't work properly, try using [LucyRTL8125Ethernet](https://github.com/Mieze/LucyRTL8125Ethernet/releases) instead (RTL8125B only).
-* For Intel's I225-V NICs, patches are mentioned in the desktop [Comet Lake DeviceProperties](config.plist/comet-lake.md#deviceproperties) section.
-  * For macOS 13 and above, the kext supporting I225-V NICs was dropped and replaced with a DriverKit DEXT instead. This DEXT requires working VT-d, so we recommended reusing the older kext: [AppleIntelI210Ethernet](extra-files/AppleIntelI210Ethernet.kext.zip)
-    * Monterey and older need not concern
-    * I226-V or non VT-d users can alternatively use [AppleIGC](https://github.com/SongXiaoXi/AppleIGC/releases) instead
-  * Requires macOS 10.15 or newer
-* For Intel's I350 NICs, patches are mentioned in the HEDT [Sandy and Ivy Bridge-E DeviceProperties](config-HEDT/ivy-bridge-e.md#deviceproperties) section. No kext is required.
-  * Requires OS X 10.10 or newer
+  * 适用于 Realtek 的 2.5Gb 和 5Gb 以太网网卡
+  * 需要 macOS 10.15 或更新版本
+  * **注意：** 如果该 kext 工作不正常，请尝试改用 [LucyRTL8125Ethernet](https://github.com/Mieze/LucyRTL8125Ethernet/releases)（仅限 RTL8125B）。
+* 对于 Intel 的 I225-V 网卡，相关补丁见台式机 [Comet Lake DeviceProperties](config.plist/comet-lake.md#deviceproperties) 小节。
+  * 在 macOS 13 及更高版本中，支持 I225-V 网卡的 kext 已被移除，改为使用 DriverKit DEXT。该 DEXT 需要可用的 VT-d，因此我们建议改用旧的 kext：[AppleIntelI210Ethernet](extra-files/AppleIntelI210Ethernet.kext.zip)
+    * Monterey 及更旧版本无需理会
+    * I226-V 或不使用 VT-d 的用户也可以改用 [AppleIGC](https://github.com/SongXiaoXi/AppleIGC/releases)
+  * 需要 macOS 10.15 或更新版本
+* 对于 Intel 的 I350 网卡，相关补丁见 HEDT [Sandy 和 Ivy Bridge-E 的 DeviceProperties](config-HEDT/ivy-bridge-e.md#deviceproperties) 小节。无需额外 kext。
+  * 需要 OS X 10.10 或更新版本
 
-::: details Legacy Ethernet Kexts
+::: details 旧版有线网卡 kext
 
-Relevant for either legacy macOS installs or older PC hardware.
+适用于旧版 macOS 安装或较老的 PC 硬件。
 
 * [AppleIntele1000e](https://github.com/chris1111/AppleIntelE1000e/releases)
-  * Mainly relevant for 10/100MBe based Intel Ethernet controllers
-  * Requires 10.6 or newer
+  * 主要适用于基于 10/100MBe 的 Intel 以太网控制器
+  * 需要 10.6 或更新版本
 * [RealtekRTL8100](https://www.insanelymac.com/forum/files/file/259-realtekrtl8100-binary/)
-  * Mainly relevant for 10/100MBe based Realtek Ethernet controllers
-  * Requires macOS 10.12 or newer with v2.0.0+
+  * 主要适用于基于 10/100MBe 的 Realtek 以太网控制器
+  * v2.0.0 及以上版本需要 macOS 10.12 或更新版本
 * [BCM5722D](https://github.com/chris1111/BCM5722D/releases)
-  * Mainly relevant for BCM5722 based Broadcom Ethernet controllers
-  * Requires OS X 10.6 or newer
+  * 主要适用于基于 BCM5722 的 Broadcom 以太网控制器
+  * 需要 OS X 10.6 或更新版本
 
 :::
 
-And also keep in mind certain NICs are actually natively supported in macOS:
+另外请记住，某些网卡其实是 macOS 原生支持的：
 
-::: details Native Ethernet Controllers
+::: details 原生支持的以太网控制器
 
-#### Aquantia Series
+#### Aquantia 系列
 
 ```md
 # AppleEthernetAquantiaAqtion.kext
@@ -225,9 +227,9 @@ pci1d6a,c0   = Aquantia AQC113
 pci1d6a,4c0  = Aquantia AQC113
 ```
 
-**Note**: Due to some outdated firmware shipped on many Aquantia NICs, you may need to update the firmware in Linux/Windows to ensure it's macOS-compatible.
+**注意**：由于许多 Aquantia 网卡出厂固件较旧，你可能需要在 Linux/Windows 下更新固件，以确保与其 macOS 兼容。
 
-#### Intel Series
+#### Intel 系列
 
 ```md
 # AppleIntel8254XEthernet.kext
@@ -245,7 +247,9 @@ pci8086,10f6 = Intel 82574L
 
 ```
 
-#### Broadcom Series
+<a id="broadcom"></a>
+
+#### Broadcom 系列
 
 ```md
 # AppleBCM5701Ethernet.kext
@@ -260,62 +264,62 @@ pci14e4,1686 = Broadcom BCM57766
 
 ### USB
 
-* USBToolBox ([tool](https://github.com/USBToolBox/tool) and [kext](https://github.com/USBToolBox/kext))
-  * USB mapping tool for Windows and macOS.
-  * It is highly advisable to map your USB ports before you install macOS to avoid any port limit issues
-  * Features
-    * Supports mapping from Windows and macOS (Linux support in progress)
-    * Can build a map using either the USBToolBox kext or native Apple kexts (AppleUSBHostMergeProperties)
-    * Supports multiple ways of matching
-    * Supports companion ports (on Windows)
+* USBToolBox（[工具 tool](https://github.com/USBToolBox/tool) 与 [kext](https://github.com/USBToolBox/kext)）
+  * 适用于 Windows 和 macOS 的 USB 映射工具。
+  * 强烈建议在安装 macOS 之前就做好 USB 端口映射，以避免端口数量限制带来的问题
+  * 功能特性
+    * 支持在 Windows 和 macOS 下进行映射（Linux 支持正在开发中）
+    * 可以构建使用 USBToolBox kext 或原生 Apple kext（AppleUSBHostMergeProperties）的映射
+    * 支持多种匹配方式
+    * 支持伴随端口（companion ports，仅 Windows）
 
 * [XHCI-unsupported](https://github.com/RehabMan/OS-X-USB-Inject-All)
-  * Needed for non-native USB controllers
-  * AMD CPU based systems don't need this
-  * Common chipsets needing this:
+  * 用于非原生 USB 控制器
+  * 基于 AMD CPU 的系统不需要
+  * 常见需要它的芯片组：
     * H370
     * B360
     * H310
-    * Z390 (not needed on Mojave and newer)
+    * Z390（Mojave 及更新版本不需要）
     * X79
     * X99
-    * ASRock Intel boards (B460/Z490+ boards do not need it however)
+    * 华擎（ASRock）Intel 主板（但 B460/Z490 及更新的主板不需要）
 
-### WiFi and Bluetooth
+### Wi-Fi 与蓝牙
 
-#### Non-Native Bluetooth Cards
+#### 非原生蓝牙卡
 
 * [BlueToolFixup](https://github.com/acidanthera/BrcmPatchRAM/releases)
-  * Patches the macOS 12+ Bluetooth stack to support third-party cards
-  * Needed for all non-native (non-Apple Broadcom, Intel, etc) Bluetooth cards
-  * Included in the [BrcmPatchRAM](#broadcom) zip
-  * **Do not use on macOS 11 and earlier**
+  * 修补 macOS 12+ 的蓝牙协议栈，以支持第三方网卡
+  * 所有非原生蓝牙卡（非 Apple 的 Broadcom、Intel 等）都需要
+  * 包含在 [BrcmPatchRAM](#broadcom) 压缩包中
+  * **不要在 macOS 11 及更早版本上使用**
 
 #### Intel
 
 * [AirportItlwm](https://github.com/OpenIntelWireless/itlwm/releases)
-  * Adds support for a large variety of Intel wireless cards and works natively in recovery thanks to IO80211Family integration
-  * Requires macOS 10.13 or newer and requires Apple's Secure Boot to function correctly
+  * 为大量 Intel 无线网卡添加支持，并借助 IO80211Family 集成在恢复模式下也能原生工作
+  * 需要 macOS 10.13 或更新版本，并且需要 Apple 的安全启动（Secure Boot）才能正常工作
 * [Itlwm](https://github.com/OpenIntelWireless/itlwm/releases)
-  * Alternative to AirportItlwm for systems where Apple's Secure Boot cannot be enabled
-  * Requires [Heliport](https://github.com/OpenIntelWireless/HeliPort/releases)
-  * It will be treated as an Ethernet card, and you will have to connect to Wi-Fi via Heliport
-  * **Does not work in macOS recovery**
+  * AirportItlwm 的替代品，适用于无法启用 Apple 安全启动的系统
+  * 需要 [Heliport](https://github.com/OpenIntelWireless/HeliPort/releases)
+  * 它会被当作有线网卡处理，你需要通过 Heliport 连接 Wi-Fi
+  * **在 macOS 恢复模式下无法工作**
 * [IntelBluetoothFirmware](https://github.com/OpenIntelWireless/IntelBluetoothFirmware/releases)
-  * Adds Bluetooth support to macOS when paired with an Intel wireless card
-  * Use IntelBTPatcher (included) in addition to patch bugs in macOS
-  * Requires macOS 10.13 or newer
-  * On macOS 10.13 through 11, you also need IntelBluetoothInjector (included)
+  * 与 Intel 无线网卡配合时为 macOS 添加蓝牙支持
+  * 另外使用（附带的）IntelBTPatcher 来修补 macOS 中的 bug
+  * 需要 macOS 10.13 或更新版本
+  * 在 macOS 10.13 到 11 上，还需要（附带的）IntelBluetoothInjector
 
-::: details More info on enabling AirportItlwm
+::: details 启用 AirportItlwm 的更多信息
 
-To enable AirportItlwm support with OpenCore, you'll need to either:
+要在 OpenCore 中启用 AirportItlwm 支持，你需要执行以下任一操作：
 
-* Enable `Misc -> Security -> SecureBootModel` by either setting it as `Default` or some other valid value
-  * This is discussed both later on in this guide and in the post-install guide: [Apple Secure Boot](https://dortania.github.io/OpenCore-Post-Install/universal/security/applesecureboot.html)
-* If you cannot enable SecureBootModel, you can still force inject IO80211Family (**highly discouraged**)
-  * Set the following under `Kernel -> Force` in your config.plist (discussed later in this guide):
-  
+* 启用 `Misc -> Security -> SecureBootModel`，将其设为 `Default` 或其他有效值
+  * 本指南后面以及安装后指南中都有讨论：[Apple Secure Boot](https://dortania.github.io/OpenCore-Post-Install/universal/security/applesecureboot.html)
+* 如果无法启用 SecureBootModel，你仍然可以强制注入 IO80211Family（**非常不推荐**）
+  * 在 config.plist 的 `Kernel -> Force` 下设置以下内容（本指南后面会讨论）：
+
 ![](./images/ktext-md/force-io80211.png)
 
 :::
@@ -323,158 +327,160 @@ To enable AirportItlwm support with OpenCore, you'll need to either:
 #### Broadcom
 
 * [AirportBrcmFixup](https://github.com/acidanthera/AirportBrcmFixup/releases)
-  * Used for patching non-Apple/non-Fenvi Broadcom cards, **will not work on Intel, Killer, Realtek, etc**
-  * Requires OS X 10.10 or newer
-  * For Big Sur see [Big Sur Known Issues](./extras/big-sur#known-issues) for extra steps regarding AirPortBrcm4360 drivers.
+  * 用于修补非 Apple/非 Fenvi 的 Broadcom 无线网卡，**不适用于 Intel、Killer、Realtek 等**
+  * 需要 OS X 10.10 或更新版本
+  * Big Sur 用户请参阅 [Big Sur 已知问题（Big Sur Known Issues）](./extras/big-sur#known-issues)，了解有关 AirPortBrcm4360 驱动的额外步骤。
 * [BrcmPatchRAM](https://github.com/acidanthera/BrcmPatchRAM/releases)
-  * Used for uploading firmware on Broadcom Bluetooth chipset, required for all non-Apple/non-Fenvi Airport cards.
-  * To be paired with BrcmFirmwareData.kext
-    * BrcmPatchRAM3 for 10.15+ (must be paired with BrcmBluetoothInjector)
-    * BrcmPatchRAM2 for 10.11-10.14
-    * BrcmPatchRAM for 10.8-10.10
-  * On macOS 10.11 through macOS 11, you also need BrcmBluetoothInjector (included)
+  * 用于在 Broadcom 蓝牙芯片组上上传固件，所有非 Apple/非 Fenvi 的 Airport 无线网卡都需要。
+  * 需要与 BrcmFirmwareData.kext 搭配使用
+    * BrcmPatchRAM3 适用于 10.15+（必须与 BrcmBluetoothInjector 搭配使用）
+    * BrcmPatchRAM2 适用于 10.11-10.14
+    * BrcmPatchRAM 适用于 10.8-10.10
+  * 在 macOS 10.11 到 macOS 11 上，还需要（附带的）BrcmBluetoothInjector
 
-::: details BrcmPatchRAM Load order
+::: details BrcmPatchRAM 加载顺序
 
-The order in `Kernel -> Add` should be:
+`Kernel -> Add` 中的顺序应为：
 
-1. BrcmBluetoothInjector (if needed)
+1. BrcmBluetoothInjector（如果需要）
 2. BrcmFirmwareData
-3. BrcmPatchRAM3 (or BrcmPatchRAM2/BrcmPatchRAM)
+3. BrcmPatchRAM3（或 BrcmPatchRAM2/BrcmPatchRAM）
 
-BlueToolFixup can be anywhere after Lilu.
+BlueToolFixup 可以放在 Lilu 之后的任意位置。
 
-However ProperTree will handle this for you, so you need not concern yourself
+不过 ProperTree 会自动帮你处理，你无需担心
 
 :::
 
-### AMD CPU Specific kexts
+<a id="amd-cpu-specific-kexts"></a>
+
+### AMD CPU 专用 kext
 
 * [XLNCUSBFIX](https://github.com/dortania/OpenCore-Install-Guide/blob/master/extra-files/XLNCUSBFix.kext.zip)
-  * USB fix for AMD FX systems, not recommended for Ryzen
-  * Requires macOS 10.13 or newer
+  * 用于 AMD FX 系统的 USB 修复，不推荐用于 Ryzen
+  * 需要 macOS 10.13 或更新版本
 * [VoodooHDA](https://sourceforge.net/projects/voodoohda/)
-  * Audio for FX systems and front panel Mic+Audio support for Ryzen system, do not mix with AppleALC. Audio quality is noticeably worse than AppleALC on Zen CPUs
-  * Requires OS X 10.6 or newer
-  * Using this kext on macOS 11.3 and above is not recommended as you need to modify the macOS filesystem and disable SIP
+  * 为 FX 系统提供音频，并为 Ryzen 系统提供前置面板麦克风+音频支持，不要与 AppleALC 混用。在 Zen CPU 上音质明显不如 AppleALC
+  * 需要 OS X 10.6 或更新版本
+  * 不推荐在 macOS 11.3 及更高版本上使用此 kext，因为你需要修改 macOS 文件系统并禁用 SIP
 * [AMDRyzenCPUPowerManagement](https://github.com/trulyspinach/SMCAMDProcessor)
-  * CPU power management for Ryzen systems
-  * **Under active development, potentially unstable**
-  * Requires macOS 10.13 or newer
+  * Ryzen 系统的 CPU 电源管理
+  * **正在积极开发中，可能不稳定**
+  * 需要 macOS 10.13 或更新版本
 
-### Extras
+### 其他 kext（Extras）
 
 * [AppleMCEReporterDisabler](https://github.com/acidanthera/bugtracker/files/3703498/AppleMCEReporterDisabler.kext.zip)
-  * Required on macOS 12.3 and later on AMD systems, and on macOS 10.15 and later on dual-socket Intel systems.
-  * Affected SMBIOSes:
+  * 在 AMD 系统上运行 macOS 12.3 及更高版本时需要，在双路 Intel 系统上运行 macOS 10.15 及更高版本时也需要。
+  * 受影响的 SMBIOS：
     * MacPro6,1
     * MacPro7,1
     * iMacPro1,1
 * [CpuTscSync](https://github.com/lvs1974/CpuTscSync/releases)
-  * Needed for syncing TSC on some of Intel's HEDT and server motherboards, without this macOS may be extremely slow or even unbootable.
-  * **Does not work on AMD CPUs**
-  * Requires OS X 10.8 or newer
+  * 用于在某些 Intel HEDT 和服务器主板上同步 TSC，没有它 macOS 可能极其缓慢甚至无法启动。
+  * **不适用于 AMD CPU**
+  * 需要 OS X 10.8 或更新版本
 * [NVMeFix](https://github.com/acidanthera/NVMeFix/releases)
-  * Used for fixing power management and initialization on non-Apple NVMe
-  * Requires macOS 10.14 or newer
+  * 用于修复非 Apple NVMe 固态硬盘的电源管理和初始化
+  * 需要 macOS 10.14 或更新版本
 * [SATA-Unsupported](https://github.com/khronokernel/Legacy-Kexts/blob/master/Injectors/Zip/SATA-unsupported.kext.zip)
-  * Adds support for a large variety of SATA controllers, mainly relevant for laptops which have issues seeing the SATA drive in macOS. We recommend testing without this first.
-  * Big Sur+ Note: [CtlnaAHCIPort](https://github.com/dortania/OpenCore-Install-Guide/blob/master/extra-files/CtlnaAHCIPort.kext.zip) will need to be used instead due to numerous controllers being dropped from the binary itself
-    * Catalina and older need not concern
+  * 为大量 SATA 控制器添加支持，主要适用于在 macOS 中无法识别 SATA 硬盘的笔记本。我们建议先测试不带此 kext 的情况。
+  * Big Sur 及更高版本注意：由于二进制文件本身移除了大量控制器支持，需要改用 [CtlnaAHCIPort](https://github.com/dortania/OpenCore-Install-Guide/blob/master/extra-files/CtlnaAHCIPort.kext.zip)
+    * Catalina 及更旧版本无需理会
 * [CPUTopologyRebuild](https://github.com/b00t0x/CpuTopologyRebuild)
-  * An experimental Lilu plugin that optimizes Alder Lake's heterogeneous core configuration. **Only for Alder Lake CPUs**
+  * 一个实验性的 Lilu 插件，用于优化 Alder Lake 的异构核心配置。**仅适用于 Alder Lake CPU**
 * [RestrictEvents](https://github.com/acidanthera/RestrictEvents)
-  * Patch various functions of macOS, see [the README](https://github.com/acidanthera/RestrictEvents#boot-arguments) for more info
+  * 修补 macOS 的多种功能，更多信息见 [README](https://github.com/acidanthera/RestrictEvents#boot-arguments)
 * [EmeraldSDHC](https://github.com/acidanthera/EmeraldSDHC)
-  * macOS kernel extension for eMMC support. Currently only supports eMMC/MMC cards at up to HS200 speeds.  This driver is currently a work in progress and may experience poor performance or be nonfunctional on some devices. SD cards are currently not supported at this time.
+  * 用于支持 eMMC 的 macOS 内核扩展。目前只支持最高 HS200 速率的 eMMC/MMC 卡。该驱动仍在开发中，在部分设备上性能可能很差或无法工作。目前尚不支持 SD 卡。
 
-::: details Legacy SATA Kexts
+::: details 旧版 SATA kext
 
 * [AppleIntelPIIXATA.kext](https://github.com/dortania/OpenCore-Legacy-Patcher/blob/d20d9975c144728da7ae2543d65422f53dabaa2d/payloads/Kexts/Misc/AppleIntelPIIXATA-v1.0.0.zip)
-  * Legacy IDE and ATA kext for older Core 2 Duo/Quad and Pentium 4 systems. Needed for macOS 11 (Big Sur) and newer as this kext was dropped in macOS 10.15 (Catalina)
+  * 适用于较旧的 Core 2 Duo/Quad 和 Pentium 4 系统的旧版 IDE 和 ATA kext。由于此 kext 在 macOS 10.15（Catalina）中已被移除，在 macOS 11（Big Sur）及更高版本上需要它
 * [AHCIPortInjector](https://github.com/khronokernel/Legacy-Kexts/blob/master/Injectors/Zip/AHCIPortInjector.kext.zip)
-  * Legacy SATA/AHCI injector, mainly relevant for older machines of the Penryn era
+  * 旧版 SATA/AHCI 注入器，主要适用于 Penryn 时代的较老机器
 * [ATAPortInjector](https://github.com/khronokernel/Legacy-Kexts/blob/master/Injectors/Zip/ATAPortInjector.kext.zip)
-  * Legacy ATA injector, mainly relevant for IDE and ATA devices (ie. when no AHCI option is present in the BIOS)
-  * Is dependent on AppleIntelPIIXATA.kext, which needs to be included when using macOS 11 (Big Sur) and newer
-  
+  * 旧版 ATA 注入器，主要适用于 IDE 和 ATA 设备（即在 BIOS 中没有 AHCI 选项的情况）
+  * 它依赖 AppleIntelPIIXATA.kext，在使用 macOS 11（Big Sur）及更高版本时需要一并添加
+
 :::
 
-### Laptop Input
+### 笔记本输入设备
 
-To figure out what kind of keyboard and trackpad you have, check Device Manager in Windows or `dmesg | grep -i input` in Linux
+要确定你的键盘和触控板类型，可以在 Windows 中查看设备管理器，或在 Linux 中运行 `dmesg | grep -i input`
 
 ::: warning
 
-Most laptop keyboards are PS2! You will want to grab VoodooPS2 even if you have an I2C, USB, or SMBus trackpad.
+大多数笔记本键盘都是 PS2 的！即使你的触控板是 I2C、USB 或 SMBus 的，也仍然需要 VoodooPS2。
 
 :::
 
-#### PS2 Keyboards/Trackpads
+#### PS2 键盘/触控板
 
 * [VoodooPS2](https://github.com/acidanthera/VoodooPS2/releases)
-  * Works with various PS2 keyboards, mice, and trackpads
-  * Requires macOS 10.11 or newer for MT2 (Magic Trackpad 2) functions
-* [RehabMan's VoodooPS2](https://bitbucket.org/RehabMan/os-x-voodoo-ps2-controller/downloads/)
-  * For older systems with PS2 keyboards, mice, and trackpads, or when you don't want to use VoodooInput
-  * Supports macOS 10.6+
+  * 支持多种 PS2 键盘、鼠标和触控板
+  * MT2（Magic Trackpad 2）功能需要 macOS 10.11 或更新版本
+* [RehabMan 的 VoodooPS2](https://bitbucket.org/RehabMan/os-x-voodoo-ps2-controller/downloads/)
+  * 适用于使用 PS2 键盘、鼠标和触控板的旧系统，或者你不想使用 VoodooInput 时
+  * 支持 macOS 10.6+
 
-#### SMBus Trackpads
+#### SMBus 触控板
 
 * [VoodooRMI](https://github.com/VoodooSMBus/VoodooRMI/releases)
-  * For systems with Synaptics SMBus trackpads
-  * Requires macOS 10.11 or newer for MT2 functions
-  * Depends on Acidanthera's VoodooPS2
+  * 适用于使用 Synaptics SMBus 触控板的系统
+  * MT2 功能需要 macOS 10.11 或更新版本
+  * 依赖 Acidanthera 的 VoodooPS2
 * [VoodooSMBus](https://github.com/VoodooSMBus/VoodooSMBus/releases)
-  * For systems with ELAN SMBus Trackpads
-  * Supports macOS 10.14 or newer currently
+  * 适用于使用 ELAN SMBus 触控板的系统
+  * 目前支持 macOS 10.14 或更新版本
 
-#### I2C/USB HID Devices
+#### I2C/USB HID 设备
 
 * [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C/releases)
-  * Supports macOS 10.11+
-  * Attaches to I2C controllers to allow plugins to talk to I2C trackpads
-  * USB devices using the below plugins still need VoodooI2C
-  * Must be paired with one or more plugins shown below:
+  * 支持 macOS 10.11+
+  * 挂接到 I2C 控制器上，使插件能够与 I2C 触控板通信
+  * 使用下列插件的 USB 设备仍然需要 VoodooI2C
+  * 必须搭配以下一个或多个插件使用：
 
-::: tip VoodooI2C Plugins
+::: tip VoodooI2C 插件
 
-| Connection type | Plugin | Notes |
+| 连接类型 | 插件 | 备注 |
 | :--- | :--- | :--- |
-| Multitouch HID | VoodooI2CHID | Can be used with I2C/USB Touchscreens and Trackpads |
-| ELAN Proprietary | VoodooI2CElan | ELAN1200+ require VoodooI2CHID instead |
+| Multitouch HID | VoodooI2CHID | 可用于 I2C/USB 触摸屏和触控板 |
+| ELAN Proprietary | VoodooI2CElan | ELAN1200+ 需要改用 VoodooI2CHID |
 | FTE1001 touchpad | VoodooI2CFTE | |
 | Atmel Multitouch Protocol | VoodooI2CAtmelMXT | |
-| Synaptics HID | [VoodooRMI](https://github.com/VoodooSMBus/VoodooRMI/releases) | I2C Synaptic Trackpads (Requires VoodooI2C ONLY for I2C mode) |
-| Alps HID | [AlpsHID](https://github.com/blankmac/AlpsHID/releases) | Can be used with USB or I2C Alps trackpads. Mostly seen on Dell laptops and some HP EliteBook models |
+| Synaptics HID | [VoodooRMI](https://github.com/VoodooSMBus/VoodooRMI/releases) | I2C Synaptics 触控板（仅在 I2C 模式下需要 VoodooI2C） |
+| Alps HID | [AlpsHID](https://github.com/blankmac/AlpsHID/releases) | 可用于 USB 或 I2C 的 Alps 触控板。多见于戴尔笔记本及部分 HP EliteBook 型号 |
 
 :::
 
-#### Misc
+#### 杂项
 
 * [ECEnabler](https://github.com/1Revenger1/ECEnabler/releases)
-  * Fixes reading battery status on many devices (Allows reading EC fields over 8 bits long)
-  * Supports OS X 10.7 and above (not needed on 10.4 - 10.6)
+  * 修复许多设备上读取电池状态的问题（允许读取超过 8 位的 EC 字段）
+  * 支持 OS X 10.7 及以上（10.4 - 10.6 不需要）
 * [BrightnessKeys](https://github.com/acidanthera/BrightnessKeys/releases)
-  * Fixes brightness keys automatically
+  * 自动修复亮度调节按键
 
-Please refer to [Kexts.md](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Kexts.md) for a full list of supported kexts
+完整受支持的 kext 列表请参阅 [Kexts.md](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Kexts.md)
 
-## SSDTs
+## SSDT
 
-So you see all those SSDTs in the AcpiSamples folder and wonder whether you need any of them. For us, we will be going over what SSDTs you need in **your specific ACPI section of the config.plist**, as the SSDTs you need are platform specific. With some even system specific where they need to be configured and you can easily get lost if I give you a list of SSDTs to choose from now.
+你可能看到 AcpiSamples 文件夹里有一大堆 SSDT，却不知道到底需不需要它们。我们会在**你 config.plist 中具体的 ACPI 小节**里说明你需要哪些 SSDT，因为所需的 SSDT 与平台密切相关，有些甚至与具体机型相关、需要额外配置；如果现在就丢给你一长串 SSDT 让你挑，很容易让人迷路。
 
-[Getting started with ACPI](https://dortania.github.io/Getting-Started-With-ACPI/) has an extended section on SSDTs including compiling them on different platforms.
+[ACPI 入门（Getting started with ACPI）](https://dortania.github.io/Getting-Started-With-ACPI/) 中有一大节关于 SSDT 的内容，包括如何在不同平台上编译它们。
 
-A quick TL;DR of needed SSDTs(This is source code, you will have to compile them into a .aml file):
+所需 SSDT 的简要总结（这里是源代码，你需要把它们编译成 .aml 文件）：
 
-### Desktop
+### 台式机
 
-| Platforms | **CPU** | **EC** | **AWAC** | **NVRAM** | **USB** |
+| 平台 | **CPU** | **EC** | **AWAC** | **NVRAM** | **USB** |
 | :-------: | :-----: | :----: | :------: | :-------: | :-----: |
 | Penryn | N/A | [SSDT-EC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/ec-fix.html) | N/A | N/A | N/A |
-| Lynnfield and Clarkdale | ^^ | ^^ | ^^ | ^^ | ^^ |
-| SandyBridge | [CPU-PM](https://dortania.github.io/OpenCore-Post-Install/universal/pm.html#sandy-and-ivy-bridge-power-management) (Run in Post-Install) | ^^ | ^^ | ^^ | ^^ |
+| Lynnfield 与 Clarkdale | ^^ | ^^ | ^^ | ^^ | ^^ |
+| Sandy Bridge | [CPU-PM](https://dortania.github.io/OpenCore-Post-Install/universal/pm.html#sandy-and-ivy-bridge-power-management)（在安装后阶段运行） | ^^ | ^^ | ^^ | ^^ |
 | Ivy Bridge | ^^ | ^^ | ^^ | ^^ | ^^ |
 | Haswell | [SSDT-PLUG](https://dortania.github.io/Getting-Started-With-ACPI/Universal/plug.html) | ^^ | ^^ | ^^ | ^^ |
 | Broadwell | ^^ | ^^ | ^^ | ^^ | ^^ |
@@ -483,49 +489,49 @@ A quick TL;DR of needed SSDTs(This is source code, you will have to compile them
 | Coffee Lake | ^^ | ^^ | [SSDT-AWAC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/awac.html) | [SSDT-PMC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/nvram.html) | ^^ |
 | Comet Lake | ^^ | ^^ | ^^ | N/A | [SSDT-RHUB](https://dortania.github.io/Getting-Started-With-ACPI/Universal/rhub.html) |
 | AMD (15/16h) | N/A | ^^ | N/A | ^^ | N/A |
-| AMD (17/19h) | [SSDT-CPUR for B550 and A520](https://github.com/dortania/Getting-Started-With-ACPI/blob/master/extra-files/compiled/SSDT-CPUR.aml) | ^^ | ^^ | ^^ | ^^ |
+| AMD (17/19h) | [用于 B550 和 A520 的 SSDT-CPUR](https://github.com/dortania/Getting-Started-With-ACPI/blob/master/extra-files/compiled/SSDT-CPUR.aml) | ^^ | ^^ | ^^ | ^^ |
 
-### High End Desktop
+### 高端桌面平台（HEDT）
 
-| Platforms | **CPU** | **EC** | **RTC** | **PCI** |
+| 平台 | **CPU** | **EC** | **RTC** | **PCI** |
 | :-------: | :-----: | :----: | :-----: | :-----: |
-| Nehalem and Westmere | N/A | [SSDT-EC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/ec-fix.html) | N/A | N/A |
+| Nehalem 与 Westmere | N/A | [SSDT-EC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/ec-fix.html) | N/A | N/A |
 | Sandy Bridge-E | ^^ | ^^ | ^^ | [SSDT-UNC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/unc0) |
 | Ivy Bridge-E | ^^ | ^^ | ^^ | ^^ |
 | Haswell-E | [SSDT-PLUG](https://dortania.github.io/Getting-Started-With-ACPI/Universal/plug.html) | [SSDT-EC-USBX](https://dortania.github.io/Getting-Started-With-ACPI/Universal/ec-fix.html) | [SSDT-RTC0-RANGE](https://dortania.github.io/Getting-Started-With-ACPI/Universal/awac.html) | ^^ |
 | Broadwell-E | ^^ | ^^ | ^^ | ^^ |
 | Skylake-X | ^^ | ^^ | ^^ | N/A |
 
-### Laptop
+### 笔记本
 
-| Platforms | **CPU** | **EC** | **Backlight** | **I2C Trackpad** | **AWAC** | **USB** | **IRQ** |
+| 平台 | **CPU** | **EC** | **背光** | **I2C 触控板** | **AWAC** | **USB** | **IRQ** |
 | :-------: | :-----: | :----: | :-----------: | :--------------: | :------: | :-----: | :-----: |
-| Clarksfield and Arrandale | N/A | [SSDT-EC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/ec-fix.html) | [SSDT-PNLF](https://dortania.github.io/Getting-Started-With-ACPI/Laptops/backlight.html) | N/A | N/A | N/A | [IRQ SSDT](https://dortania.github.io/Getting-Started-With-ACPI/Universal/irq.html) |
-| SandyBridge | [CPU-PM](https://dortania.github.io/OpenCore-Post-Install/universal/pm.html#sandy-and-ivy-bridge-power-management) (Run in Post-Install) | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ |
+| Clarksfield 与 Arrandale | N/A | [SSDT-EC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/ec-fix.html) | [SSDT-PNLF](https://dortania.github.io/Getting-Started-With-ACPI/Laptops/backlight.html) | N/A | N/A | N/A | [IRQ SSDT](https://dortania.github.io/Getting-Started-With-ACPI/Universal/irq.html) |
+| Sandy Bridge | [CPU-PM](https://dortania.github.io/OpenCore-Post-Install/universal/pm.html#sandy-and-ivy-bridge-power-management)（在安装后阶段运行） | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ |
 | Ivy Bridge | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ |
 | Haswell | [SSDT-PLUG](https://dortania.github.io/Getting-Started-With-ACPI/Universal/plug.html) | ^^ | ^^ | [SSDT-GPI0](https://dortania.github.io/Getting-Started-With-ACPI/Laptops/trackpad.html) | ^^ | ^^ | ^^ |
 | Broadwell | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ |
 | Skylake | ^^ | [SSDT-EC-USBX](https://dortania.github.io/Getting-Started-With-ACPI/Universal/ec-fix.html) | ^^ | ^^ | ^^ | ^^ | N/A |
 | Kaby Lake | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ |
-| Coffee Lake (8th Gen) and Whiskey Lake | ^^ | ^^ | [SSDT-PNLF](https://dortania.github.io/Getting-Started-With-ACPI/Laptops/backlight.html) | ^^ | [SSDT-AWAC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/awac.html) | ^^ | ^^ |
-| Coffee Lake (9th Gen) | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ |
+| Coffee Lake（第 8 代）与 Whiskey Lake | ^^ | ^^ | [SSDT-PNLF](https://dortania.github.io/Getting-Started-With-ACPI/Laptops/backlight.html) | ^^ | [SSDT-AWAC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/awac.html) | ^^ | ^^ |
+| Coffee Lake（第 9 代） | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ |
 | Comet Lake | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ | ^^ |
 | Ice Lake | ^^ | ^^ | ^^ | ^^ | ^^ | [SSDT-RHUB](https://dortania.github.io/Getting-Started-With-ACPI/Universal/rhub.html) | ^^ |
 
-Continuing:
+续表：
 
-| Platforms | **NVRAM** | **IMEI** |
+| 平台 | **NVRAM** | **IMEI** |
 | :-------: | :-------: | :------: |
-| Clarksfield and Arrandale | N/A | N/A |
+| Clarksfield 与 Arrandale | N/A | N/A |
 | Sandy Bridge | ^^| [SSDT-IMEI](https://dortania.github.io/Getting-Started-With-ACPI/Universal/imei.html) |
 | Ivy Bridge | ^^ | ^^ |
 | Haswell | ^^ | N/A |
 | Broadwell | ^^ | ^^ |
 | Skylake | ^^ | ^^ |
 | Kaby Lake | ^^ | ^^ |
-| Coffee Lake (8th Gen) and Whiskey Lake | ^^ | ^^ |
-| Coffee Lake (9th Gen) | [SSDT-PMC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/nvram.html) | ^^ |
+| Coffee Lake（第 8 代）与 Whiskey Lake | ^^ | ^^ |
+| Coffee Lake（第 9 代） | [SSDT-PMC](https://dortania.github.io/Getting-Started-With-ACPI/Universal/nvram.html) | ^^ |
 | Comet Lake | N/A | ^^ |
 | Ice Lake | ^^ | ^^ |
 
-# Now with all this done, head to [Getting Started With ACPI](https://dortania.github.io/Getting-Started-With-ACPI/)
+# 完成这些之后，请前往 [ACPI 入门（Getting Started With ACPI）](https://dortania.github.io/Getting-Started-With-ACPI/)

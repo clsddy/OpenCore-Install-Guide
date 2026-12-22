@@ -2,10 +2,10 @@
 search: false
 ---
 
-# AMD USB Map
+# AMD USB 映射
 
-For those looking for the AMD USB map guide, it has been moved here:
+对于正在寻找 AMD USB 映射指南的朋友，它已经迁移到此处：
 
-* [USB Map guide](https://dortania.github.io/OpenCore-Post-Install/usb/)
+* [USB 映射指南](https://dortania.github.io/OpenCore-Post-Install/usb/)
 
-For a more user-friendly guide, see Aleksander's post: [Why you need to care about USB mapping](https://aplus.rs/2020/usb-mapping-why/)
+如需一份更通俗易懂的指南，请参阅 Aleksander 的文章：[为什么你需要重视 USB 映射](https://aplus.rs/2020/usb-mapping-why/)

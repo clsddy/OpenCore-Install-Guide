@@ -1,125 +1,129 @@
-# OpenCore Boot Issues
+# OpenCore 启动问题
 
-Issues surrounding from initial booting the USB itself to right before you choose to boot the macOS installer
+从首次引导 USB 本身开始，到选择引导 macOS 安装程序之前的各类问题
 
 [[toc]]
 
-## Stuck on a black screen before picker
+## 在进入启动选择器之前卡在黑屏
 
-This is likely some error either on your firmware or OpenCore, specifically it's having troubles loading all the drivers and presenting the menu. The best way to diagnose it is via [OpenCore's DEBUG Build](./../debug.md) and checking the logs whether OpenCore actually loaded, and if so what is it getting stuck on.
+这很可能是固件或 OpenCore 方面的某种错误，具体来说是加载所有驱动并显示菜单时出了问题。最好的排查方式是通过 [OpenCore 的 DEBUG 版本](./../debug.md)，检查日志看 OpenCore 是否真的加载了，如果加载了，又卡在了哪里。
 
-**Situations where OpenCore did not load**:
+**OpenCore 没有加载的情况**：
 
-* If there are no logs present even after setting up the DEBUG version of OpenCore with Target set to 67, there's likely an issue either with:
-  * Incorrect USB Folder Structure
-    * See [Booting OpenCore reboots to BIOS](#booting-opencore-reboots-to-bios) for more info
-  * Firmware does not support UEFI
-    * You'll need to setup DuetPkg, this is covered in both the [macOS](../../installer-guide/mac-install.md) and [Windows](../../installer-guide/windows-install.md) install pages
+* 如果你把 OpenCore 换成了 DEBUG 版本、并将 Target 设为 67 之后仍然没有任何日志，那么很可能是以下问题：
+  * USB 文件夹结构不正确
+    * 更多信息请参阅[启动 OpenCore 后重启回到 BIOS](#booting-opencore-reboots-to-bios)
+  * 固件不支持 UEFI
+    * 你需要配置 DuetPkg，[macOS](../../installer-guide/mac-install.md) 和 [Windows](../../installer-guide/windows-install.md) 安装页面均有介绍
 
-**Situations where OpenCore did load**:
+**OpenCore 已加载的情况**：
 
-* Check the last line printed in your logs, there will likely be either a .efi driver that's been loaded or some form of ASSERT
-  * For ASSERT's, you'll want to actually inform the developers about this issue here: [Acidanthera's Bugtracker](https://github.com/acidanthera/bugtracker)
-  * For .efi drivers getting stuck, check over the following:
-    * **HfsPlus.efi load issues:**
-      * Try using [HfsPlusLegacy.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/HfsPlusLegacy.efi) instead
-      * This is recommended for CPUs that do not support RDRAND, mainly relevant for 3rd gen Ivy bridge i3 and older
-      * [VBoxHfs.efi](https://github.com/acidanthera/AppleSupportPkg/releases/tag/2.1.7) is another option however is much slower than HfsPlus's version
-    * **HiiDatabase.efi load issues:**
-      * Likely your firmware already supports HiiDatabase, so the driver is conflicting. Simply remove the driver as you don't need it.
+* 查看日志中最后打印的一行，通常会是某个已加载的 .efi 驱动，或者某种 ASSERT
+  * 如果是 ASSERT，请务必在此处向开发者反馈该问题：[Acidanthera 的 Bugtracker](https://github.com/acidanthera/bugtracker)
+  * 如果是某个 .efi 驱动卡住，请检查以下各项：
+    * **HfsPlus.efi 加载问题：**
+      * 尝试改用 [HfsPlusLegacy.efi](https://github.com/acidanthera/OcBinaryData/blob/master/Drivers/HfsPlusLegacy.efi)
+      * 推荐用于不支持 RDRAND 的 CPU，主要涉及第三代 Ivy Bridge 的 i3 及更早型号
+      * [VBoxHfs.efi](https://github.com/acidanthera/AppleSupportPkg/releases/tag/2.1.7) 是另一个选择，但比 HfsPlus 的版本慢得多
+    * **HiiDatabase.efi 加载问题：**
+      * 很可能是你的固件本身已支持 HiiDatabase，因此该驱动产生了冲突。直接移除这个驱动即可，你并不需要它。
 
-## Stuck on `no vault provided!`
+<a id="stuck-on-no-vault-provided"></a>
 
-Turn off Vaulting in your config.plist under `Misc -> Security -> Vault` by setting it to:
+## 卡在 `no vault provided!`
+
+在 config.plist 中关闭 Vault 功能，将 `Misc -> Security -> Vault` 设置为：
 
 * `Optional`
 
-If you have already executed the `sign.command` you will need to restore the OpenCore.efi file as the 256 byte RSA-2048 signature has been shoved in. Can grab a new copy of OpenCore.efi here: [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg/releases)
+如果你已经执行过 `sign.command`，则需要恢复 OpenCore.efi 文件，因为 256 字节的 RSA-2048 签名已经被塞进去了。你可以在这里获取新的 OpenCore.efi：[OpenCorePkg](https://github.com/acidanthera/OpenCorePkg/releases)
 
-**Note**: Vault and FileVault are 2 separate things, see [Security and FileVault](https://dortania.github.io/OpenCore-Post-Install/universal/security.html) for more details
+**注意**：Vault 和 FileVault 是两回事，详见[安全性与 FileVault](https://dortania.github.io/OpenCore-Post-Install/universal/security.html)
 
-## Stuck on `OC: Invalid Vault mode`
+## 卡在 `OC: Invalid Vault mode`
 
-This is likely a spelling mistake, options in OpenCore are case-sensitive so make sure you check closely, **O**ptional is the correct way to enter it under `Misc -> Security -> Vault`
+这很可能是拼写错误，OpenCore 中的选项区分大小写，请仔细检查，在 `Misc -> Security -> Vault` 下正确的写法是 **O**ptional
 
-## Can't see macOS partitions
+<a id="can-t-see-macos-partitions"></a>
 
-Main things to check:
+## 看不到 macOS 分区
 
-* ScanPolicy set to `0` to show all drives
-* Have the proper firmware drivers such as HfsPlus(Note ApfsDriverLoader shouldn't be used in 0.5.8)
-* Set UnblockFsConnect to True in config.plist -> UEFI -> Quirks. Needed for some HP systems
-* Set **SATA Mode**: `AHCI` in BIOS
-* Set `UEFI -> APFS` to see APFS based drives:
-  * **EnableJumpstart**: YES
-  * **HideVerbose**: NO
-  * If running older versions of High Sierra(ie. 10.13.5 or older), set the following:
-    * **MinDate**: `-1`
-    * **MinVersion**: `-1`
+主要检查以下几点：
 
-## Stuck on `OCB: OcScanForBootEntries failure - Not Found`
+* 将 ScanPolicy 设为 `0` 以显示所有驱动器
+* 已安装正确的固件驱动，例如 HfsPlus（注意在 0.5.8 中不应使用 ApfsDriverLoader）
+* 在 config.plist -> UEFI -> Quirks 中将 UnblockFsConnect 设为 True。部分 HP 机器需要此项
+* 在 BIOS 中将 **SATA Mode** 设为：`AHCI`
+* 设置 `UEFI -> APFS` 以显示基于 APFS 的驱动器：
+  * **EnableJumpstart**：YES
+  * **HideVerbose**：NO
+  * 如果运行的是较旧版本的 High Sierra（即 10.13.5 或更早），请设置以下内容：
+    * **MinDate**：`-1`
+    * **MinVersion**：`-1`
 
-This is due to OpenCore being unable to find any drives with the current ScanPolicy, setting to `0` will allow all boot options to be shown
+## 卡在 `OCB: OcScanForBootEntries failure - Not Found`
 
-* `Misc -> Security -> ScanPolicy -> 0`
-
-## Stuck on `OCB: failed to match a default boot option`
-
-Same fix as `OCB: OcScanForBootEntries failure - Not Found`, OpenCore is unable to find any drives with the current ScanPolicy, setting to `0` will allow all boot options to be shown
+这是由于 OpenCore 按当前的 ScanPolicy 找不到任何驱动器，将其设为 `0` 即可显示所有启动选项
 
 * `Misc -> Security -> ScanPolicy -> 0`
 
-## Stuck on `OCB: System has no boot entries`
+## 卡在 `OCB: failed to match a default boot option`
 
-Same fix as the above 2:
+与 `OCB: OcScanForBootEntries failure - Not Found` 的解决方法相同，OpenCore 按当前的 ScanPolicy 找不到任何驱动器，将其设为 `0` 即可显示所有启动选项
 
 * `Misc -> Security -> ScanPolicy -> 0`
 
-## Stuck on `OCS: No schema for DSDT, KernelAndKextPatch, RtVariable, SMBIOS, SystemParameters...`
+## 卡在 `OCB: System has no boot entries`
 
-This is due to either using a Clover config with OpenCore or using a configurator such as Mackie's Clover and OpenCore configurator. You'll need to start over and make a new config or figure out all the garbage you need to remove from your config. **This is why we don't support configurators, they are known for these issues**
+与上面两种情况的解决方法相同：
 
-* Note: These same issues will also occur if you mix outdated configs with newer versions of OpenCore. Please update them accordingly
+* `Misc -> Security -> ScanPolicy -> 0`
 
-## Stuck on `OC: Driver XXX.efi at 0 cannot be found`
+## 卡在 `OCS: No schema for DSDT, KernelAndKextPatch, RtVariable, SMBIOS, SystemParameters...`
 
-This is due to an entry being in your config.plist, however not present in your EFI. To resolve:
+这是由于把 Clover 的配置用在了 OpenCore 上，或者使用了 Mackie's Clover and OpenCore configurator 之类的配置器。你需要从头开始新建一个配置，或者把配置里所有垃圾项逐一找出来删掉。**这就是我们不支持配置器的原因，它们以这类问题著称**
 
-* Ensure your EFI/OC/Drivers matches up with your config.plist -> UEFI -> Drivers
-  * If not, please run Cmd/Ctrl+R with OpenCore to re-snapshot your config.plist
+* 注意：把过时的配置与新版本 OpenCore 混用也会出现同样的问题。请相应地更新配置
 
-Note that the entries are case-sensitive.
+## 卡在 `OC: Driver XXX.efi at 0 cannot be found`
 
-## Receiving "Failed to parse real field of type 1"
+这是由于 config.plist 中有某个条目，但 EFI 中并不存在对应的文件。解决方法：
 
-This is due to a value set as `real` when it's not supposed to be, generally being that Xcode converted `HaltLevel` by accident:
+* 确保 EFI/OC/Drivers 与 config.plist -> UEFI -> Drivers 一致
+  * 如果不一致，请在 OpenCore 中按 Cmd/Ctrl+R 重新快照 config.plist
+
+注意这些条目区分大小写。
+
+## 出现“Failed to parse real field of type 1”
+
+这是由于某个值被设成了 `real`，但它本不该是 `real`，通常是 Xcode 意外把 `HaltLevel` 转换了：
 
 ```xml
 <key>HaltLevel</key>
  <real>2147483648</real>
 ```
 
-To fix, swap `real` for `integer`:
+解决方法：把 `real` 换成 `integer`：
 
 ```xml
 <key>HaltLevel</key>
  <integer>2147483648</integer>
 ```
 
-## Can't select anything in the picker
+## 在启动选择器中无法选择任何项目
 
-This is due to either a few things
+这可能是由以下几种原因造成的
 
-* Incompatible keyboard driver:
-  * Disable `PollAppleHotKeys` and enable `KeySupport`, then remove [OpenUsbKbDxe](https://github.com/acidanthera/OpenCorePkg/releases) from your config.plist -> UEFI -> Drivers
-  * If the above doesn't work, reverse: disable `KeySupport`, then add [OpenUsbKbDxe](https://github.com/acidanthera/OpenCorePkg/releases) to your config.plist -> UEFI -> Drivers
+* 键盘驱动不兼容：
+  * 禁用 `PollAppleHotKeys` 并启用 `KeySupport`，然后从 config.plist -> UEFI -> Drivers 中移除 [OpenUsbKbDxe](https://github.com/acidanthera/OpenCorePkg/releases)
+  * 如果上面无效，则反过来：禁用 `KeySupport`，然后把 [OpenUsbKbDxe](https://github.com/acidanthera/OpenCorePkg/releases) 添加到 config.plist -> UEFI -> Drivers
 
-* Missing PS2 keyboard driver(Ignore if using a USB keyboard):
-  * While most firmwares will include it by default, some laptops and older PCs may still need [Ps2KeyboardDxe.efi](https://github.com/acidanthera/OpenCorePkg/releases) to function correctly. Remember to add this to your config.plist as well
+* 缺少 PS2 键盘驱动（使用 USB 键盘可忽略）：
+  * 虽然大多数固件默认已包含它，但有些笔记本和较老的 PC 仍可能需要 [Ps2KeyboardDxe.efi](https://github.com/acidanthera/OpenCorePkg/releases) 才能正常工作。记得同时把它添加到 config.plist 中
 
-## SSDTs not being added
+## SSDT 没有被添加
 
-So with OpenCore, there's some extra security checks added around ACPI files, specifically that table length header must equal to the file size. This is actually the fault of iASL when you compiled the file. Example of how to find it:
+在 OpenCore 中，对 ACPI 文件增加了额外的安全检查，具体来说是表头中的长度必须与文件大小一致。这其实是编译时所用 iASL 的问题。以下是如何查看的示例：
 
 ```c
 * Original Table Header:
@@ -134,43 +138,45 @@ So with OpenCore, there's some extra security checks added around ACPI files, sp
 *     Compiler Version 0x20190509 (538510601)
 ```
 
-The `Length` and `checksum` value is what we care about, so if our SSDT is actually 347 bytes then we want to change `Length` to `0x0000015B (347)`(the `015B` is in HEX)
+我们关心的是 `Length` 和 `checksum` 的值，所以如果我们的 SSDT 实际是 347 字节，就要把 `Length` 改为 `0x0000015B (347)`（其中 `015B` 是十六进制）
 
-Best way to actually fix this is to grab a newer copy of iASL or Acidanthera's copy of [MaciASL](https://github.com/acidanthera/MaciASL/releases) and remaking the SSDT
+真正解决这个问题的最好办法是获取较新版本的 iASL，或者 Acidanthera 版的 [MaciASL](https://github.com/acidanthera/MaciASL/releases)，然后重新制作 SSDT
 
-* Note: MaciASL distributed by Rehabman are prone to ACPI corruption, please avoid it as they no longer maintain their repos
+* 注意：Rehabman 分发的 MaciASL 容易出现 ACPI 损坏，请避免使用，因为他们的仓库已不再维护
 
-## Booting OpenCore reboots to BIOS
+<a id="booting-opencore-reboots-to-bios"></a>
 
-* Incorrect EFI folder structure, make sure all of your OC files are within an EFI folder located on your ESP(EFI system partition)
+## 启动 OpenCore 后重启回到 BIOS
 
-::: details Example of folder structure
+* EFI 文件夹结构不正确，请确保所有 OC 文件都位于 EFI 分区（ESP，EFI system partition）上的 EFI 文件夹内
 
-![Directory Structure from OpenCore's Documentation](../../images/troubleshooting/troubleshooting-md/oc-structure.png)
+::: details 文件夹结构示例
+
+![OpenCore 文档中的目录结构](../../images/troubleshooting/troubleshooting-md/oc-structure.png)
 
 :::
 
 ## OCABC: Incompatible OpenRuntime r4, require r10
 
-Outdated OpenRuntime.efi, make sure BOOTx64.efi, OpenCore.efi and OpenRuntime are **all from the same exact build**. Anything mismatched will break booting
+OpenRuntime.efi 版本过旧，请确保 BOOTx64.efi、OpenCore.efi 和 OpenRuntime **全部来自完全相同的一次构建**。任何不匹配都会导致无法启动
 
-* **Note**: FwRuntimeServices has been renamed to OpenRuntime with 0.5.7 and newer
+* **注意**：从 0.5.7 及更新版本开始，FwRuntimeServices 已更名为 OpenRuntime
 
 ## Failed to open OpenCore image - Access Denied
 
-On newer Microsoft Surface device firmwares, loading OpenCore will now result in a security violation even when Secure Boot is disabled. To resolve this, enable `UEFI -> Quirks -> DisableSecurityPolicy` in your config.plist. See here for more info: [Failed to open OpenCore image - Access Denied #1446](https://github.com/acidanthera/bugtracker/issues/1446)
+在较新的 Microsoft Surface 设备固件上，即使关闭了 Secure Boot，加载 OpenCore 也会触发安全违规。要解决这个问题，请在 config.plist 中启用 `UEFI -> Quirks -> DisableSecurityPolicy`。更多信息见这里：[Failed to open OpenCore image - Access Denied #1446](https://github.com/acidanthera/bugtracker/issues/1446)
 
 ## OC: Failed to find SB model disable halting on critical error
 
-This is a typo, ensure that in your config.plist `Misc -> Security -> SecureBootModel` is set to Disable**d**
+这是拼写错误，请确保 config.plist 中 `Misc -> Security -> SecureBootModel` 被设为 Disable**d**（注意末尾的 d）
 
-## Legacy boot stuck on `BOOT FAIL!`
+## Legacy 启动卡在 `BOOT FAIL!`
 
-This error means that EFI/OC/OpenCore.efi could not be found on any partition.
-Double check that the EFI folder structure is correct.
+这个错误意味着在任何分区上都找不到 EFI/OC/OpenCore.efi。
+请再次确认 EFI 文件夹结构是否正确。
 
-::: details Example of folder structure
+::: details 文件夹结构示例
 
-![Directory Structure from OpenCore's Documentation](../../images/troubleshooting/troubleshooting-md/oc-structure.png)
+![OpenCore 文档中的目录结构](../../images/troubleshooting/troubleshooting-md/oc-structure.png)
 
 :::

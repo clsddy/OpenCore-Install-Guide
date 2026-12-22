@@ -1,20 +1,20 @@
-# General Troubleshooting
+# 常见故障排查
 
-This section is for those having issues booting either OpenCore, macOS or having issues inside macOS. If you're confused as to where exactly in the macOS boot process you're stuck, reading the [macOS Boot Process](../troubleshooting/boot.md) page can help clarify things.
+本节面向在启动 OpenCore、macOS 时遇到问题，或在 macOS 系统内部遇到问题的用户。如果你不清楚自己究竟卡在 macOS 启动过程的哪个位置，阅读 [macOS 启动过程](../troubleshooting/boot.md) 页面可以帮助你理清思路。
 
-**And if your issue is not covered, please read the official OpenCore documentation: [Configuration.pdf](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.pdf)**. This document goes into much more technical detail around how OpenCore works and has much more detailed info on all supported quirks.
+**如果你的问题没有在下面列出，请阅读 OpenCore 官方文档：[Configuration.pdf](https://github.com/acidanthera/OpenCorePkg/blob/master/Docs/Configuration.pdf)**。该文档更深入地讲解了 OpenCore 的工作原理，并包含关于所有受支持 Quirks 的更详细信息。
 
-## Table of Contents
+## 目录
 
-If you're unsure where you're currently stuck, please see here: [Understanding the macOS Boot Process](../troubleshooting/boot.md)
+如果你不确定当前卡在哪里，请参见：[理解 macOS 启动过程](../troubleshooting/boot.md)
 
-* [OpenCore Boot Issues](./extended/opencore-issues.md)
-  * This section refers to booting the actual USB and getting to OpenCore's picker. Anything after the picker, like booting macOS, should see below
-* [Kernelspace Issues](./extended/kernel-issues.md)
-  * Covering everything that many occur in early boot from the moment you select macOS in the OpenCore menu, till the point right before the Apple logo and the installer GUI loads
-* [Userspace Issues](./extended/userspace-issues.md)
-  * Covering the process from loading macOS's GUI to installing macOS on the drive
-* [Post-Install Issues](./extended/post-issues.md)
-  * Covering issues once macOS has been installed and is fully booted
-* [Miscellaneous Issues](./extended/misc-issues.md)
-  * Covering issues after macOS's installation or with other OSes
+* [OpenCore 启动问题](./extended/opencore-issues.md)
+  * 本节涉及启动实际的 USB 并进入 OpenCore 选择器的过程。选择器之后的任何内容，比如启动 macOS，请见下文
+* [内核空间问题](./extended/kernel-issues.md)
+  * 涵盖从你在 OpenCore 菜单中选择 macOS 开始，到 Apple 标志和安装程序图形界面加载之前，早期启动阶段可能出现的各种问题
+* [用户空间问题](./extended/userspace-issues.md)
+  * 涵盖从加载 macOS 图形界面到将 macOS 安装到磁盘上的整个过程
+* [安装后问题](./extended/post-issues.md)
+  * 涵盖 macOS 已安装完成并完全启动之后遇到的问题
+* [其他杂项问题](./extended/misc-issues.md)
+  * 涵盖 macOS 安装之后的问题，或与其他操作系统相关的问题

@@ -2,4 +2,4 @@
 search: false
 ---
 
-# Soon™
+# Soon™（即将推出）

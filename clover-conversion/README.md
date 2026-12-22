@@ -2,22 +2,22 @@
 search: false
 ---
 
-# Converting from Clover to OpenCore
+# 从 Clover 转换到 OpenCore
 
-So you see the new fancy OpenCore bootloader and just dying to try it out, well you've come to the right place! Many things in Clover have feature parity with OpenCore but many do not, here we'll be going over what you can bring over and what you cannot.
+你看到了这个崭新又花哨的 OpenCore 引导加载程序，迫不及待想试试，那你来对地方了！Clover 中的许多功能与 OpenCore 是对等的，但也有很多不是，这里我们会介绍哪些可以迁移过来，哪些不能。
 
-To get started, we have some resources that will aid you:
+首先，我们有一些资源可以帮助你：
 
-* [Config.plist conversion](../clover-conversion/Clover-config.md)
-* [Kexts and Firmware driver conversion(.kext, .efi)](../clover-conversion/clover-efi.md)
-* [Boot Argument conversion](../clover-conversion/Clover-boot-arg.md)
-* [Common Kernel and Kext patch conversions](../clover-conversion/clover-patch.md)
+* [Config.plist 转换](../clover-conversion/Clover-config.md)
+* [Kext 和固件驱动转换（.kext、.efi）](../clover-conversion/clover-efi.md)
+* [启动参数转换](../clover-conversion/Clover-boot-arg.md)
+* [常见的内核与 Kext 补丁转换](../clover-conversion/clover-patch.md)
 
-## Cleaning the Clover Junk in macOS
+## 清理 macOS 中的 Clover 残留
 
-So to start, Clover would like to give a big F*** You if you're using emulated NVRAM. Why? Well it likely installed some trash that's a pain in the arse to get rid of. You will need to have SIP disabled to clean it up.
+那么先说个事：如果你在用的 Clover 使用模拟 NVRAM（emulated NVRAM），它大概会想对你说声 F*** You。为什么呢？因为它很可能装了一些清理起来非常麻烦的垃圾。要清理它们，你需要先禁用 SIP。
 
-Things to check for:
+需要检查的项目：
 
 * `/Volumes/EFI/EFI/CLOVER/drivers64UEFI/EmuVariableUefi-64.efi`
 * `/Volumes/EFI/nvram.plist`
@@ -27,31 +27,31 @@ Things to check for:
 * `/etc/rc.boot.d/70.disable_sleep_proxy_client.local.disabled`
 * `/etc/rc.shutdown.d/80.save_nvram_plist.local​`
 
-If folders are empty then delete them as well:
+如果文件夹为空，也一并删除：
 
 * `/etc/rc.boot.d`
 * `/etc/rc.shutdown.d​`
 
-Users of Clover's Preference Pane will also need to remove these:
+使用 Clover Preference Pane 的用户还需要删除：
 
 * `/Library/PreferencePanes/Clover.prefPane`
 * `/Library/Application\ Support/clover`
 
-## Removing kexts from macOS(S/L/E and L/E)
+## 从 macOS 中移除 kext（S/L/E 和 L/E）
 
-A common tradition with Clover was to install kexts into macOS, specifically System/Library/Extensions and Library/Extensions. Reasoning being that Clover's kext injection system was known to fail either with OS updates or just spontaneously. Thankfully with OpenCore, a much more robust and stable injection mechanism's been made that is far harder to break. So time to do a bit of spring cleaning.
+Clover 的一个常见传统是把 kext 安装到 macOS 系统中，具体来说是 System/Library/Extensions 和 Library/Extensions。原因是 Clover 的 kext 注入系统已知会在系统更新时失败，或者干脆莫名其妙地失败。幸运的是，OpenCore 提供了更健壮、更稳定的注入机制，极难失效。所以是时候来一次春季大扫除了。
 
-**Note**: OpenCore will fail to inject kexts already in your kernelcache so cleaning this out will also resolve those issues
+**注意**：OpenCore 无法注入已经存在于内核缓存（kernelcache）中的 kext，因此清理掉它们也能解决这些问题
 
-Now open up terminal and run the following:
+现在打开终端并运行以下命令：
 
 ```
 sudo kextcache -i /
 ```
 
-This command will yell at you about any kexts that shouldn't be in either S/L/E or L/E.
+该命令会提示你有哪些不应该存在于 S/L/E 或 L/E 中的 kext。
 
-**Remove all hack kexts**:
+**移除所有 hack kext**：
 
 ```
 sudo -s
@@ -59,30 +59,30 @@ touch /Library/Extensions /System/Library/Extensions​
 kextcache -i /​
 ```
 
-* **Note**, macOS Catalina will need the `mount -uw /` command to mount the system drive as Read/Write
+* **注意**：macOS Catalina 需要执行 `mount -uw /` 命令，将系统盘挂载为可读写（Read/Write）
 
-## Cleaning the Clover Junk in your hardware
+## 清理硬件中的 Clover 残留
 
-The other thing that Clover may have hidden from you is NVRAM variables, this is bad as OpenCore won't overwrite variables unless explicitly told via the `Delete` feature found under `NVRAM -> Delete`. To fix this, we'll need to clear then via OpenCore's `ClearNvram` feature.
+Clover 可能还悄悄留给你的另一样东西就是 NVRAM 变量。这很糟糕，因为 OpenCore 不会覆盖已有变量，除非通过 `NVRAM -> Delete` 下的 `Delete` 功能明确指定。要解决这个问题，我们需要通过 OpenCore 的 `ClearNvram` 功能清除它们。
 
-In you config.plist:
+在你的 config.plist 中：
 
 * `Misc -> Security -> AllowNvramReset -> True`
 
-And on your initial boot of OpenCore, select `Reset NVRAM` boot option. This will wipe everything and reboot the system when finished.
+然后在首次启动 OpenCore 时，选择 `Reset NVRAM` 启动选项。这会清除所有内容，并在完成后重启系统。
 
-* Note: Thinkpad laptops are known to be semi-bricked after an NVRAM reset in OpenCore, we recommend resetting NVRAM by updating the BIOS on these machines.
+* 注意：已知 Thinkpad 笔记本在 OpenCore 中重置 NVRAM 后会变成半砖状态，对于这些机器我们建议通过更新 BIOS 来重置 NVRAM。
 
-## Optional: Avoiding SMBIOS injection into other OSes
+## 可选：避免向其他操作系统注入 SMBIOS
 
-By default OpenCore will inject SMBIOS data into all OSes, the reason for this is 2 parts:
+默认情况下 OpenCore 会向所有操作系统注入 SMBIOS 数据，原因有两部分：
 
-* This allows for proper multiboot support like with [BootCamp](https://dortania.github.io/OpenCore-Post-Install/multiboot/bootcamp.html)
-* Avoids edge cases where info is injected several times, commonly seen with Clover
+* 这样可以实现正确的多系统启动支持，例如 [BootCamp](https://dortania.github.io/OpenCore-Post-Install/multiboot/bootcamp.html)
+* 避免信息被多次注入的边缘情况，这在 Clover 上很常见
 
-However, there are quirks in OpenCore that allow for SMBIOS injection to be macOS limited by patching where macOS reads SMBIOS info from. These quirks can break in the future and so we only recommend this option in the event of certain software breaking in other OSes. For best stability, please avoid
+不过，OpenCore 中有一些 quirk 可以让 SMBIOS 注入仅限 macOS，方法是修补 macOS 读取 SMBIOS 信息的位置。这些 quirk 将来可能会失效，因此我们只建议在其他操作系统中的某些软件出现问题时才使用。为了获得最佳稳定性，请避免使用
 
-To enable macOS-only SMBIOS injection:
+要启用仅限 macOS 的 SMBIOS 注入：
 
 * Kernel -> Quirks -> CustomSMBIOSGuid -> True
 * PlatformInfo -> UpdateSMBIOSMode -> Custom
