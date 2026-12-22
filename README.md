@@ -12,6 +12,8 @@ meta:
 
 # 什么是 OpenCore，本指南适合谁
 
+> **非官方翻译声明**：本仓库是 [Dortania 的 OpenCore 安装指南](https://github.com/dortania/OpenCore-Install-Guide) 的简体中文翻译，**并非 Dortania 官方版本**。原指南由 Dortania 社区编写；本译文遵循 [CC BY-NC-SA 4.0](LICENSE.md) 许可证。
+
 OpenCore 就是我们所说的“引导加载程序（boot loader）”——它是一段复杂的软件，我们用它来为 macOS 准备系统，具体来说就是向 macOS 注入新的数据，例如 SMBIOS、ACPI 表和 kext。这个工具与 Clover 等工具的不同之处在于，它在设计时就考虑到了安全性和质量，使我们能够使用真 Mac 上才有的许多安全特性，例如[系统完整性保护](https://support.apple.com/en-ca/HT204899)和 [FileVault](https://support.apple.com/en-ca/HT204837)。更深入的介绍可以在这里找到：[为什么选择 OpenCore 而不是 Clover 等工具](why-oc.md)
 
 本指南主要聚焦于两件事：
